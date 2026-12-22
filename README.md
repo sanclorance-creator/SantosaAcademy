@@ -30,6 +30,8 @@ Tidak ada pustaka dan tidak ada langkah build. Ubah berkasnya, simpan, lalu push
 
 **Alamat email.** Ada di `index.html` (bagian Tentang) dan `cv.html` (bagian atas).
 
+**Setelah mengubah `gaya.css` atau `rumah.js`.** Naikkan angka `?v=3` di `index.html` dan `cv.html` (menjadi `?v=4`, dan seterusnya). Tanpa itu, orang yang pernah membuka situs ini masih memakai berkas lama yang tersimpan di browsernya.
+
 ## Mencoba di laptop
 
 Klik dua kali `index.html`, atau jalankan `python -m http.server 8000` di folder ini dan buka `http://localhost:8000`.
