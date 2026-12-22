@@ -21,6 +21,7 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:3px solid #c98a2b;outline-offset:3px}
 [tabindex="-1"]:focus{outline:none}
+.tak-terlihat{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 html[lang="id"] [lang="en"],html[lang="en"] [lang="id"]{display:none}
 
 .tombol{display:inline-block;padding:.72em 1.7em .78em;background:var(--cahaya);color:var(--tinta);text-decoration:none;box-shadow:inset 0 0 0 2px var(--tinta);transition:background-color .15s}
@@ -43,7 +44,7 @@ html[lang="id"] [lang="en"],html[lang="en"] [lang="id"]{display:none}
 @media (max-width:560px){
   .kepala{padding-block:14px}
   .kepala button b{display:none}.kepala button i{display:inline}
-  .merek span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .merek span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .merek svg{width:1.75em;height:1.75em}
 }
 
@@ -126,10 +127,11 @@ html[lang="id"] [lang="en"],html[lang="en"] [lang="id"]{display:none}
 .ruang h3 a:focus-visible::after{outline:3px solid #c98a2b;outline-offset:3px}
 .ruang p{color:var(--nila-muda)}
 @media (max-width:1100px){.ruang p{font-size:.9375rem;line-height:1.5}}
+/* .diam dipasang saat baru masuk, supaya lampu tidak langsung redup hanya karena kursor kebetulan ada di situ */
 @media (hover:hover){
-  .ruang:hover .bingkai::before,.ruang:focus-within .bingkai::before{opacity:1}
-  .ruang:hover h3 a{text-decoration-color:currentColor}
-  .deret:has(.ruang:hover) .ruang:not(:hover) .bingkai::after{opacity:.42}
+  html:not(.diam) .ruang:hover .bingkai::before,.ruang:focus-within .bingkai::before{opacity:1}
+  html:not(.diam) .ruang:hover h3 a{text-decoration-color:currentColor}
+  html:not(.diam) .deret:has(.ruang:hover) .ruang:not(:hover) .bingkai::after{opacity:.42}
 }
 @media (min-width:720px) and (orientation:landscape),(min-width:1000px){
   .deret{grid-template-columns:repeat(4,1fr)}

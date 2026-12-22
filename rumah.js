@@ -79,6 +79,7 @@
     gerak(dalam, [{ opacity: 0 }, { opacity: 1 }], 750, 270);
     gerak($(".proyek"), [{ transform: "scale(.84)" }, { transform: "none" }], 750, 610, LEPAS);
     if (masuk) {
+      akar.classList.add("diam");
       setTimeout(() => akar.classList.add("terang"), 780);
       dalam.querySelectorAll(".bingkai").forEach((b, i) => A.push(b.animate([{ opacity: .5 }, { opacity: 0 }], { pseudoElement: "::after", duration: 380, delay: 850 + i * 90, fill: "both", easing: "ease-out" })));
     } else akar.classList.remove("terang");
@@ -117,6 +118,8 @@
     else if (luar && h[0] === "#") { e.preventDefault(); pergi(h); }
     else if (a.closest(".ruang") && !tenang.matches && a.animate) { e.preventDefault(); bukaRuang(a); }
   });
+
+  addEventListener("pointermove", e => { if (!sibuk && (e.movementX || e.movementY)) akar.classList.remove("diam"); }, { passive: true });
 
   /* menggulir ke bawah di depan pintu sama dengan masuk */
   const diDasar = () => di() === "luar" && !sibuk && scrollY + innerHeight >= akar.scrollHeight - 4;
