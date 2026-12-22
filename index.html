@@ -1,213 +1,161 @@
 <!doctype html>
-<html lang="en">
+<html lang="id" data-tempat="luar">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Santosa Workshop Academy is an early-stage, psychology-informed learning initiative focused on practical skills, research thinking, career readiness, and responsible AI-assisted learning.">
-  <meta name="theme-color" content="#0b0d12">
-  <meta property="og:title" content="Santosa Workshop Academy">
-  <meta property="og:description" content="Learn by doing. Build what matters.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://santosaacademy.online/">
-  <title>Santosa Workshop Academy | Learn by doing. Build what matters.</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clorance, portofolio Panggah Santosa</title>
+<meta name="description" content="Portofolio Panggah Santosa, mahasiswa psikologi yang membangun alat untuk mengatur uang, belajar data, dan memahami dunia kerja.">
+<meta name="theme-color" content="#1f4674">
+<meta property="og:title" content="Clorance, portofolio Panggah Santosa">
+<meta property="og:description" content="Satu rumah Jepang, empat proyek. Masuk dan pilih ruangnya.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://santosaacademy.online/">
+<meta property="og:image" content="https://santosaacademy.online/gambar/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="preload" href="huruf/shippori-antique.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="gambar/rumah.webp" as="image" type="image/webp" fetchpriority="high">
+<script>document.documentElement.classList.add("js");if(/^#(proyek|tentang)/.test(location.hash)){document.documentElement.dataset.tempat="dalam";document.documentElement.classList.add("terang")}try{var b=new URLSearchParams(location.search).get("lang")||localStorage.getItem("bahasa");if(b==="en")document.documentElement.lang="en"}catch(e){}</script>
+<link rel="stylesheet" href="gaya.css">
 </head>
 <body>
-  <div class="noise" aria-hidden="true"></div>
 
-  <header class="site-header">
-    <a class="brand" href="#top" aria-label="Santosa Workshop Academy home">
-      <span class="brand-mark" aria-hidden="true">
-        <span></span><span></span><span></span>
-      </span>
-      <span>Santosa <b>Workshop</b></span>
-    </a>
-    <nav class="nav" aria-label="Primary navigation">
-      <a href="#focus">Focus</a>
-      <a href="#approach">Approach</a>
-      <a href="#roadmap">Roadmap</a>
-      <a class="nav-cta" href="#contact">Get in touch <span>↗</span></a>
-    </nav>
-    <button class="menu-btn" aria-label="Open navigation" aria-expanded="false">
-      <span></span><span></span>
-    </button>
-  </header>
+<header class="kepala">
+  <a class="merek" href="./" data-keluar>
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.5" fill="none" stroke="currentColor" stroke-width="3.6"/><circle cx="20" cy="20" r="6.6" fill="currentColor"/></svg>
+    <span>Clorance</span>
+  </a>
+  <nav aria-label="Menu">
+    <a href="#proyek"><span lang="id">Proyek</span><span lang="en">Projects</span></a>
+    <a href="#tentang"><span lang="id">Tentang</span><span lang="en">About</span></a>
+    <a href="cv.html">CV</a>
+    <button type="button" data-bahasa><span lang="id"><b>English</b><i>EN</i></span><span lang="en"><b>Indonesia</b><i>ID</i></span></button>
+  </nav>
+</header>
 
-  <main id="top">
-    <section class="hero section-grid">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="pulse"></span> Early-stage learning startup · Building since 2026</div>
-        <h1>Learn by doing.<br><em>Build what matters.</em></h1>
-        <p class="hero-lede">Santosa Workshop Academy creates practical learning experiences that connect psychology, research, career skills, and responsible technology.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#focus">Explore what we’re building <span>↓</span></a>
-          <a class="text-link" href="#about">Why Santosa <span>↗</span></a>
-        </div>
-        <div class="hero-proof" aria-label="Core principles">
-          <span>Practice-first</span><span>Psychology-informed</span><span>Human-centered</span>
-        </div>
-      </div>
+<!-- ===== Tampak depan ===== -->
+<section class="depan" id="depan">
+  <div class="bidang" aria-hidden="true">
+    <div class="langit"></div>
+    <div class="dunia jauh">
+      <svg class="bukit" viewBox="0 0 1000 120" preserveAspectRatio="none"><path fill="#a9c2d4" d="M0 74C70 60 108 34 170 30c58-3 86 34 150 32 66-2 92-46 168-48 70-2 96 40 160 44 72 5 104-30 168-28 64 2 116 34 184 44v46H0z"/><path fill="#c1d3df" d="M0 96c84-14 132-34 214-30 90 4 118 26 206 22 92-4 138-34 226-30 96 4 142 30 226 26 52-2 92-14 128-22v58H0z"/></svg>
+      <img class="lapis" src="gambar/bambu-kiri.webp" alt="" fetchpriority="low" style="--x:-6.4;--z:-.06;--w:2.371">
+      <img class="lapis" src="gambar/bambu.webp" alt="" fetchpriority="low" style="--x:8.114;--z:-.06;--w:15.771">
+      <img class="lapis" src="gambar/pohon1.webp" alt="" fetchpriority="low" style="--x:-6.2;--z:-.1;--w:5.343">
+      <img class="lapis" src="gambar/pohon5.webp" alt="" fetchpriority="low" style="--x:19.1;--z:0;--w:5.229">
+    </div>
+    <div class="garis-tanah"></div>
+    <div class="dunia dekat">
+      <img class="lapis lorong" src="gambar/lorong.webp" alt="" fetchpriority="low" width="698" height="806" style="--x:5.861;--z:.181;--w:1.939">
+      <img class="lapis daun kiri" src="gambar/pintu1.webp" alt="" style="--x:5.881;--z:.2;--w:.961">
+      <img class="lapis daun kanan" src="gambar/pintu2.webp" alt="" style="--x:6.819;--z:.2;--w:.961">
+      <img class="lapis" id="rumah" src="gambar/rumah.webp" alt="" width="2048" height="615" fetchpriority="high" onload="this.closest('.depan').classList.add('siap')" style="--x:-1.887;--z:-.105;--w:22.187">
+      <img class="lapis" id="noren" src="gambar/noren.webp" alt="" style="--x:5.8;--z:1.719;--w:2.061">
+      <div class="lapis" id="pintu" style="--x:5.881;--z:.2;--w:1.899;--h:2.2"></div>
+    </div>
+    <div class="dunia muka">
+      <img class="lapis" src="gambar/lentera.webp" alt="" fetchpriority="low" style="--x:-3.1;--z:-.12;--w:.86">
+      <img class="lapis" src="gambar/semak1.webp" alt="" fetchpriority="low" style="--x:-2.2;--z:-.16;--w:2.482">
+      <img class="lapis" src="gambar/semak3.webp" alt="" fetchpriority="low" style="--x:18.2;--z:-.14;--w:2.8">
+    </div>
+  </div>
+  <div class="judul">
+    <h1>Clorance</h1>
+    <div class="pembuka">
+      <p class="nama"><span lang="id">Portofolio Panggah Santosa</span><span lang="en">The portfolio of Panggah Santosa</span></p>
+      <p><span lang="id">Mahasiswa psikologi yang membangun alat untuk mengatur uang, belajar data, dan memahami dunia kerja.</span><span lang="en">A psychology student who builds tools for managing money, learning data, and understanding work.</span></p>
+      <a class="tombol" href="#proyek" id="masuk"><span lang="id">Lihat proyek</span><span lang="en">See the projects</span></a>
+    </div>
+  </div>
+</section>
 
-      <div class="hero-visual" aria-label="Illustrated learning studio">
-        <div class="orbit orbit-one"></div>
-        <div class="orbit orbit-two"></div>
-        <div class="studio-card main-card">
-          <div class="card-topline">
-            <span class="mini-dot"></span>
-            <span>Workshop / 01</span>
-            <span class="mono">SWA</span>
-          </div>
-          <div class="card-heading">From theory<br><span>to practice.</span></div>
-          <div class="card-meter">
-            <div class="meter-line"><span></span></div>
-            <small>Learn → Apply → Reflect</small>
-          </div>
-          <div class="floating-note note-one"><span>01</span> Ask better questions.</div>
-          <div class="floating-note note-two"><span>02</span> Build useful skills.</div>
-          <div class="stamp">BUILD<br><strong>WITH INTENT</strong></div>
-        </div>
-      </div>
-    </section>
+<!-- ===== Di dalam rumah ===== -->
+<main class="dalam" id="dalam">
+  <section class="proyek" id="proyek" aria-labelledby="judul-proyek">
+    <div class="pengantar">
+      <h2 id="judul-proyek" tabindex="-1"><span lang="id">Pilih ruang</span><span lang="en">Choose a room</span></h2>
+      <p><span lang="id">Tiap ruang berisi satu proyek. Klik untuk membuka situsnya.</span><span lang="en">Each room holds one project. Select it to open the site.</span></p>
+    </div>
+    <div class="deret">
 
-    <section class="ticker" aria-hidden="true">
-      <div class="ticker-track">
-        <span>Practical learning</span><i>✦</i><span>Critical thinking</span><i>✦</i><span>Career readiness</span><i>✦</i><span>Responsible AI</span><i>✦</i><span>Practical learning</span><i>✦</i><span>Critical thinking</span><i>✦</i><span>Career readiness</span><i>✦</i><span>Responsible AI</span><i>✦</i>
-      </div>
-    </section>
+      <article class="ruang" style="--lampu:62% 26%">
+        <div class="bingkai"><div class="isi">
+          <img class="karya" src="gambar/karya1.webp" alt="" loading="lazy" width="372" height="810" style="left:19.625%;top:29.1%;width:31%;height:54%">
+          <img class="lukisan" src="gambar/ruang1.webp" alt="" loading="lazy" width="800" height="1000">
+        </div></div>
+        <h3><a href="https://sanclorance-creator.github.io/kantong/">Kantong</a></h3>
+        <p><span lang="id">Catatan keuangan pribadi di HP. Ketik “kopi susu 18rb”, lalu nominal dan kategorinya terisi sendiri.</span><span lang="en">A personal finance log for your phone. Type “kopi susu 18rb” and the amount and category fill themselves in.</span></p>
+      </article>
 
-    <section id="about" class="about section-grid section-pad">
-      <div class="section-label">01 / Why we exist</div>
-      <div class="about-copy">
-        <h2>Learning should feel closer to the real world.</h2>
-        <p>There is a gap between knowing something and being able to use it. Santosa Workshop Academy is being built to make that gap smaller through focused workshops, project-based practice, and learning experiences designed around how people actually think and work.</p>
-        <p>Our starting point is simple: take useful ideas, make them understandable, and turn them into something people can practice.</p>
-        <div class="quote-line"><span>“</span><p>Useful knowledge becomes powerful when people can do something with it.</p></div>
-      </div>
-    </section>
+      <article class="ruang" style="--lampu:50% 22%">
+        <div class="bingkai"><div class="isi">
+          <img class="karya" src="gambar/karya2.webp" alt="" loading="lazy" width="586" height="342" style="left:17.5%;top:59.1%;width:48.875%;height:22.8%">
+          <img class="lukisan" src="gambar/ruang2.webp" alt="" loading="lazy" width="800" height="1000">
+        </div></div>
+        <h3><a href="https://sanclorance-creator.github.io/belajar-data-hr/">Belajar Data &amp; HR</a></h3>
+        <p><span lang="id">Situs belajar Excel, SQL, Python, statistik, dan HR, dengan 250 soal kuis dan lab SQL yang berjalan di browser.</span><span lang="en">A learning site for Excel, SQL, Python, statistics, and HR, with 250 quiz questions and an SQL lab that runs in the browser.</span></p>
+      </article>
 
-    <section id="focus" class="focus section-pad">
-      <div class="section-grid section-head">
-        <div class="section-label">02 / What we’re building</div>
-        <div>
-          <h2>Four areas. One practical mindset.</h2>
-          <p class="section-intro">Program areas are currently in development. They are designed to be useful, accessible, and grounded in real practice rather than slide-deck theater.</p>
-        </div>
-      </div>
-      <div class="focus-grid">
-        <article class="focus-card focus-card-dark">
-          <div class="focus-index">01</div>
-          <div class="icon">◎</div>
-          <h3>Research &amp; Critical Thinking</h3>
-          <p>Workshops that help learners ask sharper questions, evaluate evidence, and move from assumptions to reasoned conclusions.</p>
-          <span class="status">In development</span>
-        </article>
-        <article class="focus-card">
-          <div class="focus-index">02</div>
-          <div class="icon">↗</div>
-          <h3>Career &amp; Workplace Skills</h3>
-          <p>Practical learning around communication, collaboration, problem-solving, and the habits that make knowledge useful at work.</p>
-          <span class="status">In development</span>
-        </article>
-        <article class="focus-card">
-          <div class="focus-index">03</div>
-          <div class="icon">◌</div>
-          <h3>Psychology-Informed Learning</h3>
-          <p>Learning experiences shaped by principles from psychology, with attention to motivation, cognition, behavior, and human context.</p>
-          <span class="status">In development</span>
-        </article>
-        <article class="focus-card focus-card-outline">
-          <div class="focus-index">04</div>
-          <div class="icon">✦</div>
-          <h3>AI-Assisted Learning</h3>
-          <p>Exploring responsible ways to use AI as a learning partner: for practice, feedback, synthesis, and better workflows.</p>
-          <span class="status">Exploring</span>
-        </article>
-      </div>
-    </section>
+      <article class="ruang" style="--lampu:46% 15%">
+        <div class="bingkai"><div class="isi">
+          <img class="karya" src="gambar/karya3.webp" alt="" loading="lazy" width="741" height="418" style="left:19.125%;top:46.4%;width:61.75%;height:27.9%">
+          <img class="lukisan" src="gambar/ruang3.webp" alt="" loading="lazy" width="800" height="1000">
+        </div></div>
+        <h3><a href="https://sanclorance-creator.github.io/cermat-tour/">CERMAT</a></h3>
+        <p><span lang="id">Presentasi perusahaan berbentuk tur kantor. Scroll untuk berjalan dari luar gedung ke ruang tiap pimpinan. Tugas kelompok.</span><span lang="en">A company presentation in the form of an office tour. Scroll to walk from outside the building to each leader’s room. A group assignment.</span></p>
+      </article>
 
-    <section id="approach" class="approach section-pad">
-      <div class="section-grid section-head">
-        <div class="section-label">03 / Our approach</div>
-        <div>
-          <h2>Less passive consumption.<br>More useful practice.</h2>
-        </div>
-      </div>
-      <div class="approach-grid">
-        <div class="approach-visual">
-          <div class="big-number">03</div>
-          <div class="arrow-path"><span></span><span></span><span></span></div>
-          <p>Ideas become skills through repeated practice, feedback, and reflection.</p>
-        </div>
-        <div class="approach-items">
-          <div class="approach-item">
-            <span class="item-num">01</span>
-            <div><h3>Start with a real problem</h3><p>Good learning begins with something worth solving, not a pile of disconnected facts.</p></div>
-          </div>
-          <div class="approach-item">
-            <span class="item-num">02</span>
-            <div><h3>Practice in context</h3><p>Use concepts in realistic scenarios, exercises, projects, and conversations.</p></div>
-          </div>
-          <div class="approach-item">
-            <span class="item-num">03</span>
-            <div><h3>Reflect and improve</h3><p>Feedback closes the loop and turns one-time exposure into a repeatable capability.</p></div>
-          </div>
-        </div>
-      </div>
-    </section>
+      <article class="ruang" style="--lampu:47% 22%">
+        <div class="bingkai"><div class="isi">
+          <img class="karya" src="gambar/karya4.webp" alt="" loading="lazy" width="760" height="620" style="left:-.25%;top:26.6%;width:95%;height:62.1%">
+          <img class="lukisan" src="gambar/ruang4.webp" alt="" loading="lazy" width="800" height="1000">
+        </div></div>
+        <h3><a href="https://sanclorance-creator.github.io/rumah-jepang-3d/"><span lang="id">Rumah Jepang 3D</span><span lang="en">Japanese House 3D</span></a></h3>
+        <p><span lang="id">Rumah dan taman yang bisa dijelajahi dengan berjalan kaki, siang atau malam. Unduhan pertama sekitar 25 MB.</span><span lang="en">A house and garden you can explore on foot, by day or night. The first download is about 25 MB.</span></p>
+      </article>
 
-    <section id="roadmap" class="roadmap section-pad">
-      <div class="section-grid section-head">
-        <div class="section-label">04 / Building in public</div>
-        <div>
-          <h2>Early-stage, intentionally small.</h2>
-          <p class="section-intro">Santosa Workshop Academy is new. We would rather show the work as it develops than manufacture the appearance of a giant company overnight.</p>
-        </div>
-      </div>
-      <div class="roadmap-list">
-        <div class="road-row is-current"><div class="road-state">NOW</div><div><strong>Shape the first workshop formats</strong><span>Researching topics, exercises, and delivery formats.</span></div><span class="road-tag">In progress</span></div>
-        <div class="road-row"><div class="road-state">NEXT</div><div><strong>Run small learning sessions</strong><span>Test practical content with a focused early audience.</span></div><span class="road-tag">Planned</span></div>
-        <div class="road-row"><div class="road-state">THEN</div><div><strong>Refine what works</strong><span>Use feedback to improve content, tools, and learning design.</span></div><span class="road-tag">Planned</span></div>
-        <div class="road-row"><div class="road-state">LATER</div><div><strong>Expand the learning library</strong><span>Turn proven workshop ideas into repeatable learning products.</span></div><span class="road-tag">Future</span></div>
-      </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="founder section-pad">
-      <div class="section-grid founder-grid">
-        <div class="section-label">05 / Founder-led</div>
-        <div class="founder-copy">
-          <div class="founder-chip"><span class="avatar">S</span><span>Student-built · Psychology perspective</span></div>
-          <h2>Built from curiosity, tested through practice.</h2>
-          <p>Santosa Workshop Academy is a founder-led project built from a psychology and learning perspective. The goal is not to make learning sound sophisticated. The goal is to make it genuinely useful.</p>
-          <div class="founder-facts">
-            <div><span>Background</span><strong>Psychology &amp; learning</strong></div>
-            <div><span>Stage</span><strong>Early-stage / bootstrapped</strong></div>
-            <div><span>Focus</span><strong>Practical education</strong></div>
-          </div>
-        </div>
+  <section class="tentang" id="tentang" aria-labelledby="judul-tentang">
+    <div class="gulungan" aria-hidden="true">
+      <svg class="tali" viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M60 40 150 5l90 35" fill="none" stroke="#21406a" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      <div class="bilah"></div>
+      <div class="kain"><div class="kertas">
+        <p>Panggah<br>Santosa</p>
+        <img src="gambar/gulungan.webp" alt="" loading="lazy" width="720" height="415">
+        <svg class="segel" viewBox="0 0 40 40"><rect width="40" height="40" rx="3" fill="#b23a26"/><circle cx="20" cy="20" r="11" fill="none" stroke="#fff" stroke-width="2.8"/><circle cx="20" cy="20" r="4.6" fill="#fff"/></svg>
+      </div></div>
+      <div class="rol"></div>
+    </div>
+    <div class="cerita">
+      <h2 id="judul-tentang"><span lang="id">Tentang saya</span><span lang="en">About me</span></h2>
+      <div lang="id">
+        <p>Nama saya Panggah Santosa, mahasiswa tahun ketiga Program Studi Psikologi, Universitas Buana Perjuangan Karawang.</p>
+        <p>Saya tertarik pada pertemuan antara manusia dan data: bagaimana orang mengatur uang, belajar, dan bekerja. Kantong berangkat dari urusan keuangan sehari-hari, Belajar Data &amp; HR dari keinginan melatih kemampuan analisis, dan CERMAT dari kuliah analisis jabatan. Saya sedang menuju karier sebagai data analyst.</p>
+        <p>Clorance adalah nama yang saya pakai untuk semua karya di rumah ini.</p>
       </div>
-    </section>
-
-    <section id="contact" class="contact section-pad">
-      <div class="contact-card">
-        <div class="contact-kicker">Let’s build something useful.</div>
-        <h2>Have an idea, question,<br>or workshop to test?</h2>
-        <p>We’re building the first version now. For collaborations, questions, or early conversations:</p>
-        <a class="contact-email" href="mailto:hello@santosaacademy.online">hello@santosaacademy.online <span>↗</span></a>
-        <div class="contact-meta"><span>santosaacademy.online</span><span>Indonesia · Remote-friendly</span></div>
+      <div lang="en">
+        <p>My name is Panggah Santosa. I am a third-year psychology student at Universitas Buana Perjuangan Karawang, Indonesia.</p>
+        <p>I am interested in where people and data meet: how we manage money, learn, and work. Kantong began with everyday finances, Belajar Data &amp; HR with the wish to practise analysis, and CERMAT with a course on job analysis. I am working towards a career as a data analyst.</p>
+        <p>Clorance is the name I use for everything in this house.</p>
       </div>
-    </section>
-  </main>
+      <p class="aksi">
+        <a class="tombol" href="cv.html"><span lang="id">Lihat CV</span><span lang="en">View CV</span></a>
+        <a href="mailto:hello@santosaacademy.online">hello@santosaacademy.online</a>
+      </p>
+    </div>
+  </section>
+</main>
 
-  <footer class="site-footer">
-    <div class="footer-brand"><span class="brand-mark small"><span></span><span></span><span></span></span><span>Santosa Workshop Academy</span></div>
-    <div class="footer-note">Early-stage education startup · 2026</div>
-    <div class="footer-links"><a href="mailto:hello@santosaacademy.online">Email</a><a href="#top">Back to top ↑</a></div>
-  </footer>
+<footer class="kaki">
+  <img src="gambar/gerbang.webp" alt="" width="2160" height="316" loading="lazy">
+  <div>
+    <p><span lang="id">Gambar rumah di situs ini diturunkan dari model Rumah Jepang 3D yang ada di ruang keempat.</span><span lang="en">The drawings on this site are derived from the 3D house in the fourth room.</span></p>
+    <a href="./" data-keluar><span lang="id">Kembali ke depan rumah</span><span lang="en">Back to the front of the house</span></a>
+  </div>
+</footer>
 
-  <script src="script.js" defer></script>
+<script src="rumah.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>
