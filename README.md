@@ -1,12 +1,14 @@
 # Clorance
 
+Cabang `porto-elyse`: percobaan versi gelap, belum tayang. Yang tayang ada di cabang `main`.
+
 Portofolio Panggah Santosa, tayang di https://santosaacademy.online/
 
-- `index.html`: isi halaman dan gambar daun maple (SVG)
+- `index.html`: isi halaman
 - `cv.html`, `cv-en.html`: CV Indonesia dan Inggris, beserta PDF-nya (`CV-Panggah-Santosa*.pdf`)
 - `gaya.css`: warna, huruf, tata letak, dan tampilan cetak CV
-- `porto.js`: huruf judul yang merapikan diri dan daun yang berputar saat digulir
-- `gambar/`, `huruf/`: gambar proyek dan huruf (lisensi OFL)
+- `porto.js`: judul naik, angka menghitung, foto bergerak pelan, dan proyek yang bisa digeser
+- `gambar/`, `huruf/`: gambar dan huruf (lisensi OFL). Foto maple dari Unsplash: enkuu smile (`pembuka`, `tentang`) dan Georg D (`kontak`)
 
 - `contoh/nadia/`, `contoh/dimas/`: contoh website portofolio untuk jualan. Orang dan datanya fiktif, tidak ditautkan dari porto
 
