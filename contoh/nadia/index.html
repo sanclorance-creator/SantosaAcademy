@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Contoh: Nadia Prameswari, Akuntansi</title>
+<meta name="description" content="Contoh website portofolio untuk fresh graduate Akuntansi. Orang dan datanya fiktif.">
+<link rel="icon" href="../../ikon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Archivo;font-weight:100 900;src:url(../huruf/archivo.woff2) format("woff2");font-display:swap}
+:root{--tinta:#10204a;--biru:#1f3fae;--garis:#c9d6ee;--merah:#d8283b;--baris:34px;--kolom:clamp(92px,15vw,210px)}
+*{box-sizing:border-box;margin:0}
+body{font:450 17px/var(--baris) Archivo,sans-serif;color:var(--tinta);background:#fff}
+.contoh{background:var(--tinta);color:#fff;text-align:center;font-size:15px;line-height:1.4;padding:10px 20px}
+.contoh a{color:inherit}
+/* Halaman buku kas: garis mendatar biru, dua garis merah tegak pemisah tanggal */
+main{position:relative;max-width:1260px;margin:0 auto;padding:0 clamp(16px,3vw,32px) calc(var(--baris)*3);background:linear-gradient(transparent calc(var(--baris) - 1px),var(--garis) 0) 0 0/100% var(--baris)}
+main::before{content:"";position:absolute;inset:0 auto 0 calc(clamp(16px,3vw,32px) + var(--kolom));width:6px;border:solid var(--merah);border-width:0 1.5px;pointer-events:none}
+.baris{display:grid;grid-template-columns:var(--kolom) minmax(0,1fr);column-gap:clamp(22px,3vw,40px)}
+.baris>:first-child{padding-right:14px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+header{padding-top:calc(var(--baris)*2)}
+.foto{display:block;width:100%;max-width:170px;margin-left:auto;background:#dfe8fa;height:calc(var(--baris)*6)}
+h1{font-size:clamp(40px,8.2vw,88px);font-weight:800;letter-spacing:-.035em;line-height:calc(var(--baris)*3);height:calc(var(--baris)*3);white-space:nowrap}
+.kalimat{font-size:clamp(19px,2.2vw,24px);font-weight:550;max-width:30em}
+.tombol{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:var(--baris)}
+button{font:650 17px/1 Archivo,sans-serif;height:calc(var(--baris)*1.5);margin-bottom:calc(var(--baris)*.5);padding:0 22px;border:2px solid var(--biru);background:#fff;color:var(--biru);cursor:pointer}
+button:first-child{background:var(--biru);color:#fff}
+button:hover{background:var(--tinta);border-color:var(--tinta);color:#fff}
+:focus-visible{outline:3px solid var(--merah);outline-offset:3px}
+h2{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:var(--baris);margin:calc(var(--baris)*2) 0 0}
+h3{font-size:19px;font-weight:700;line-height:var(--baris)}
+.baris p{max-width:38em}
+.baris+.baris{margin-top:var(--baris)}
+.jumlah{margin-top:var(--baris)}
+.jumlah strong{display:inline-block;font-weight:800;border-bottom:5px double var(--tinta);line-height:calc(var(--baris) - 4px)}
+.karya{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--baris) 26px;margin-top:0}
+.karya figure{display:flex;flex-direction:column}
+.kertas{height:calc(var(--baris)*6);background:#fff;border:2px solid var(--tinta);padding:14px 16px;font-size:13px;line-height:21px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:3px 0;text-align:left;border-bottom:1px solid var(--garis);font-weight:500}
+td:last-child,th:last-child{text-align:right}
+tr:last-child td{font-weight:800;border-bottom:4px double var(--tinta)}
+.cocok{color:#0b7a4c;font-weight:700}
+.batang{display:flex;align-items:flex-end;gap:9px;height:100%}
+.batang i{flex:1;background:var(--garis)}
+.batang i:last-child{background:var(--biru)}
+#pesan{position:fixed;left:50%;bottom:22px;translate:-50% 0;width:max-content;max-width:calc(100vw - 32px);background:var(--tinta);color:#fff;padding:14px 20px;font-size:16px;line-height:1.45;opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
+#pesan.ada{opacity:1;visibility:visible}
+@media(max-width:560px){
+body{font-size:16px}:root{--baris:32px;--kolom:78px}
+.baris{column-gap:20px}.baris>:first-child{font-size:14px;padding-right:8px}
+h1{white-space:normal;line-height:calc(var(--baris)*1.5);height:auto}
+.foto{height:calc(var(--baris)*3)}
+button{width:100%}
+}
+</style>
+</head>
+<body>
+<p class="contoh">Ini contoh website portofolio. Nama, kampus, perusahaan, dan angkanya fiktif.</p>
+<main>
+<header class="baris">
+<svg class="foto" viewBox="0 0 170 204" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Tempat foto, di sini diisi ilustrasi"><path d="M10 204c2-34 26-50 56-54h38c30 4 54 20 56 54z" fill="#10204a"/><path d="M66 128h38v26l-19 22-19-22z" fill="#d99a72"/><path d="M66 150l19 26-14 28-16-44zM104 150l-19 26 14 28 16-44z" fill="#fff"/><path d="M40 92c0-44 18-66 46-66s45 22 45 66c0 22-2 40 5 54-20 8-28 2-32-8H68c-4 10-12 16-33 8 7-14 5-32 5-54z" fill="#26190f"/><path d="M55 88c0-26 10-40 30-40s30 14 30 40c0 28-12 50-30 50s-30-22-30-50z" fill="#e8ad86"/><path d="M53 92c2-30 14-40 26-46 8 12 22 18 38 22 2-24-10-42-32-42S50 46 53 92z" fill="#26190f"/></svg>
+<div>
+<h1>Nadia Prameswari</h1>
+<p class="kalimat">Lulusan Akuntansi yang teliti dengan angka dan rapi dengan dokumen. Mencari posisi staf akuntansi atau admin keuangan.</p>
+<div class="tombol"><button type="button" data-pesan="Ini contoh. Di website kamu, tombol ini membuka chat WhatsApp kamu.">Chat WhatsApp</button><button type="button" data-pesan="Ini contoh. Di website kamu, tombol ini membuka email ke alamat kamu.">Kirim email</button><button type="button" data-pesan="Ini contoh. Di website kamu, tombol ini mengunduh CV kamu.">Unduh CV</button></div>
+</div>
+</header>
+
+<div class="baris"><span></span><h2>Pendidikan dan pengalaman</h2></div>
+<section class="baris" style="margin-top:0"><span>2026</span><div><h3>Magang admin keuangan, CV Contoh Sentosa</h3><p>Mencocokkan sekitar 120 faktur tiap bulan dengan surat jalan, lalu menyusun rekap pembayaran mingguan untuk atasan.</p></div></section>
+<section class="baris"><span>2024&ndash;2025</span><div><h3>Bendahara himpunan mahasiswa</h3><p>Mengelola kas Rp18.400.000 selama satu periode. Laporan akhirnya diterima tanpa selisih.</p></div></section>
+<section class="baris"><span>2022&ndash;2026</span><div><h3>S1 Akuntansi, Universitas Contoh Nusantara</h3><p>IPK 3,62. Skripsi tentang pencatatan persediaan di usaha kecil.</p></div></section>
+
+<div class="baris"><span></span><div><h2>Karya</h2>
+<div class="karya">
+<figure><div class="kertas"><table><tr><th>Arus kas, Maret</th><th>Rp</th></tr><tr><td>Penjualan tunai</td><td>24.150.000</td></tr><tr><td>Beli bahan</td><td>&minus;13.720.000</td></tr><tr><td>Gaji</td><td>&minus;5.400.000</td></tr><tr><td>Kas bersih</td><td>5.030.000</td></tr></table></div><figcaption><h3>Laporan arus kas toko roti</h3><p>Template Excel yang bisa diisi pemilik toko sendiri.</p></figcaption></figure>
+<figure><div class="kertas"><table><tr><th>Buku bank</th><th>Hasil</th></tr><tr><td>Faktur 0412</td><td class="cocok">Cocok</td></tr><tr><td>Faktur 0413</td><td class="cocok">Cocok</td></tr><tr><td>Faktur 0414</td><td style="color:#c01f32;font-weight:700">Selisih 50.000</td></tr><tr><td>118 dari 120 cocok</td><td></td></tr></table></div><figcaption><h3>Rekonsiliasi bank otomatis</h3><p>Rumus Excel yang menandai baris selisih dengan warna.</p></figcaption></figure>
+<figure><div class="kertas"><div class="batang" role="img" aria-label="Diagram batang nilai persediaan enam bulan, bulan terakhir ditandai"><i style="height:82%"></i><i style="height:91%"></i><i style="height:74%"></i><i style="height:68%"></i><i style="height:52%"></i><i style="height:41%"></i></div></div><figcaption><h3>Skripsi persediaan</h3><p>Nilai stok menumpuk turun setelah pencatatannya dibuat harian.</p></figcaption></figure>
+</div></div></div>
+
+<div class="baris"><span></span><h2>Kemampuan</h2></div>
+<section class="baris" style="margin-top:0"><span></span><p>Excel (rumus lookup, PivotTable), jurnal dan buku besar, rekonsiliasi bank, dasar pajak PPh 21, bahasa Inggris untuk dokumen.</p></section>
+<p class="baris jumlah"><span>Siap kerja</span><strong>Januari 2027, Karawang dan Bekasi</strong></p>
+</main>
+<div id="pesan" role="status"></div>
+<script src="../contoh.js"></script>
+</body>
+</html>
