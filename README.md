@@ -10,6 +10,8 @@ Portofolio Panggah Santosa, tayang di https://santosaacademy.online/
 
 - `contoh/nadia/`, `contoh/dimas/`: contoh website portofolio untuk jualan. Orang dan datanya fiktif, tidak ditautkan dari porto
 
+- `coba/`: percobaan porto versi gelap (sumbernya di cabang `porto-elyse`), dibuka lewat https://santosaacademy.online/coba/ dan tidak ditautkan dari halaman depan
+
 Setelah mengubah `gaya.css` atau `porto.js`, naikkan angka `?v=` di semua halaman supaya pengunjung lama mendapat versi baru.
 Kalau isi CV berubah, simpan ulang PDF-nya dari halaman CV (Cetak, lalu Simpan sebagai PDF).
 
