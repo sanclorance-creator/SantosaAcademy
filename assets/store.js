@@ -13,7 +13,7 @@ export function createStore(storage, { now = () => new Date() } = {}) {
   }
   let state = load()
   const getState = () => normalizeState(state)
-  const notify = () => listeners.forEach(fn => fn(getState()))
+  const notify = cara => listeners.forEach(fn => fn(getState(), cara))
   if (typeof window !== 'undefined' && storage) {
     window.addEventListener('storage', event => {
       if (event.storageArea && event.storageArea !== storage) return
@@ -22,12 +22,13 @@ export function createStore(storage, { now = () => new Date() } = {}) {
       notify()
     })
   }
-  function save(next) {
+  // cara: 'ganti' kalau progresnya sengaja dihapus atau ditimpa, 'sinkron' kalau datang dari akun (assets/sinkron.js)
+  function save(next, cara) {
     state = normalizeState(next)
     state.updated = now().toISOString()
     try { storage?.setItem(STORAGE_KEY, JSON.stringify(state)) }
     catch { /* State tetap tersedia di memori. */ }
-    notify()
+    notify(cara)
   }
   // jenis: 'quiz' (0-10), 'level' (0-10), 'praktik' (0-8), atau 'exam' (0-100). Hanya nilai terbaik yang disimpan.
   function best(jenis, id, score) {
@@ -65,10 +66,18 @@ export function createStore(storage, { now = () => new Date() } = {}) {
       if (!result.ok) return result
       const next = mode === 'replace' ? { ...result.state, last: state.last } : mergeStates(state, result.state)
       const diff = diffCount(state, next)
-      save(next)
+      save(next, mode === 'replace' ? 'ganti' : undefined)
       return { ok: true, diff }
     },
-    reset: () => save(null),
+    reset: () => save(null, 'ganti'),
+    // Progres dari akun. timpa: isi browser ini diganti, bukan digabung.
+    terima(isi, timpa) {
+      const next = timpa ? { ...normalizeState(isi), last: normalizeState(isi).last ?? state.last } : { ...mergeStates(state, isi), last: state.last ?? normalizeState(isi).last }
+      const polos = s => JSON.stringify({ ...normalizeState(s), updated: 0 })
+      if (polos(next) === polos(state)) return false
+      save(next, 'sinkron')
+      return true
+    },
     // false kalau browser menolak menyimpan, misalnya karena data situs diblokir. Progresnya lalu hanya ada di memori halaman ini.
     bisaSimpan() {
       try { storage.setItem(STORAGE_KEY + ':uji', '1'); storage.removeItem(STORAGE_KEY + ':uji'); return true }

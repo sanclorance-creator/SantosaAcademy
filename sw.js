@@ -1,5 +1,5 @@
-const nameCache = 'coba-bdh-d9f06af36e'
-const paths = ["./","assets/akses.js?v=64eba2ca","assets/batu.css?v=030576c1","assets/batu.js?v=0b6db626","assets/catalog.js?v=09861800","assets/diagrams.css?v=c16e37d0","assets/favicon.svg?v=5f2ca208","assets/fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2","assets/fonts/gantari-latin-wght-normal.woff2","assets/fonts/hanken-grotesk-latin-wght-italic.woff2","assets/fonts/hanken-grotesk-latin-wght-normal.woff2","assets/jual.css?v=fad8fc6e","assets/jual.js?v=1e36f4ca","assets/lab.js?v=2810d4ee","assets/latihan.js?v=4a1703b0","assets/level.js?v=a88d2f74","assets/naik.js?v=8de22e8a","assets/page.js?v=3ce91406","assets/periksa.js?v=b2815535","assets/pindah.js?v=41389482","assets/praktik.js?v=a565bd53","assets/progress-core.js?v=b2114be9","assets/quiz-core.js?v=24987825","assets/quiz.js?v=678ae9d3","assets/store.js?v=1b4f9b14","assets/ui.js?v=8d0ed757","assets/urat.js?v=5de252bd"]
+const nameCache = 'coba-bdh-4605a6e0f6'
+const paths = ["./","assets/akses.js?v=64eba2ca","assets/batu.css?v=030576c1","assets/batu.js?v=0b6db626","assets/catalog.js?v=09861800","assets/diagrams.css?v=c16e37d0","assets/favicon.svg?v=5f2ca208","assets/fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2","assets/fonts/gantari-latin-wght-normal.woff2","assets/fonts/hanken-grotesk-latin-wght-italic.woff2","assets/fonts/hanken-grotesk-latin-wght-normal.woff2","assets/jual.css?v=fad8fc6e","assets/jual.js?v=1e36f4ca","assets/lab.js?v=2810d4ee","assets/latihan.js?v=4a1703b0","assets/level.js?v=a88d2f74","assets/naik.js?v=8de22e8a","assets/page.js?v=be040f62","assets/periksa.js?v=b2815535","assets/pindah.js?v=41389482","assets/praktik.js?v=a565bd53","assets/progress-core.js?v=b2114be9","assets/quiz-core.js?v=24987825","assets/quiz.js?v=678ae9d3","assets/store.js?v=337fb5bf","assets/ui.js?v=8d0ed757","assets/urat.js?v=5de252bd"]
 
 const INTI = /^(?:\.\/|assets\/[\w-]+\.(?:css|js|svg)(?:\?.*)?|assets\/fonts\/.*)$/
 const adaGerbang = false // situs jualan tidak punya gerbang, diisi sumber/bangun.py
@@ -74,7 +74,7 @@ async function lengkapi() {
 // Halaman gerbang tidak pernah disimpan. Kode baru bisa menambah batu, jadi simpanannya diperiksa lagi, dan kunci jawaban
 // (hanya untuk pemilik) dihapus. Keluar menghapus semua simpanan di perangkat ini.
 function lewatGerbang(event, halaman) {
-  if (halaman === 'kelola') return
+  if (halaman === 'kelola' || (halaman === 'perangkat' && event.request.method === 'GET')) return
   lengkap = false
   kodeKe++
   event.waitUntil(halaman === 'keluar' ? caches.delete(nameCache) : caches.open(nameCache).then(c => c.delete('kunci-jawaban')))
@@ -83,7 +83,7 @@ function lewatGerbang(event, halaman) {
 self.addEventListener('fetch', event => {
   const req = event.request
   const url = new URL(req.url)
-  const gerbang = adaGerbang && url.origin === self.location.origin && /\/(masuk|keluar|kelola)$/.exec(url.pathname)?.[1]
+  const gerbang = adaGerbang && url.origin === self.location.origin && /\/(masuk|keluar|kelola|perangkat)$/.exec(url.pathname)?.[1]
   if (gerbang) return lewatGerbang(event, gerbang)
   if (req.method !== 'GET' || url.origin !== self.location.origin) return
   // Folder lain di domain yang sama, misalnya /clorance/, bukan bagian situs ini.

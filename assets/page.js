@@ -324,9 +324,10 @@ function perbarui(state) {
 let lalu = perbarui(store.getState())
 const capaian = s => JSON.stringify([s.done, s.quiz, s.level, s.praktik, s.proyek])
 let tercatat = capaian(store.getState())
-store.subscribe(state => {
+store.subscribe((state, cara) => {
   const kini = perbarui(state)
-  if (document.prerendering) { lalu = kini; return }
+  // Yang datang dari perangkat lain sudah dirayakan di sana.
+  if (document.prerendering || cara === 'sinkron') { lalu = kini; tercatat = capaian(state); return }
   const naik = Object.values(kini.jalur).find(j => j.tahap > lalu.jalur[j.jalur].tahap)
   const maju = Object.values(kini.jalur).find(j => j.langkah > lalu.jalur[j.jalur].langkah)
   const lengkap = [4, Object.keys(JALUR).length].some(n => kini.cincin >= n && lalu.cincin < n)
@@ -423,27 +424,28 @@ if (slug === 'progres') {
     if (mode === 'replace') {
       const d = decodeProgress(input.value)
       if (!d.ok) return pesan(d.error, false)
-      if (!confirm('Ganti progres di perangkat ini dengan isi kode? Progres yang sekarang akan hilang.')) return
+      if (!confirm('Ganti progresmu dengan isi kode? Progres yang sekarang akan hilang' + (DEMO ? '.' : ', juga di perangkat lainnya.'))) return
     }
     const { ok, diff, error } = store.importCode(input.value, mode)
     if (!ok) return pesan(error, false)
     input.value = ''
-    if (mode === 'replace') return pesan('Progres di perangkat ini sudah diganti dengan isi kode.')
+    if (mode === 'replace') return pesan('Progresmu sudah diganti dengan isi kode.')
     if (!diff.pages && !diff.quizzes && !diff.levels && !diff.proyek && !diff.exam) return pesan('Kode valid, tapi tidak ada yang baru. Perangkat ini sudah sama atau lebih lengkap.')
     pesan('Berhasil digabung: ' + diff.pages + ' halaman, ' + diff.quizzes + ' nilai kuis, ' + diff.levels + ' nilai ujian level, dan ' + diff.proyek + ' proyek bertambah.')
   }
   byId('progress-reset').onclick = () => {
-    if (!confirm('Hapus semua progres di perangkat ini?')) return
+    if (!confirm(DEMO ? 'Hapus semua progres di perangkat ini?' : 'Hapus semua progresmu, juga di perangkat lainnya?')) return
     store.reset()
     try { Object.keys(localStorage).filter(k => /^coba-bdh:(kuis|jalan|praktik|proyek|latihan:|lab:)/.test(k)).forEach(k => localStorage.removeItem(k)) } catch { /* mode privat */ }
-    pesan('Progres di perangkat ini sudah dihapus.', true, byId('reset-msg'))
+    pesan('Progresnya sudah dihapus.', true, byId('reset-msg'))
   }
 }
 // Situs lengkap di Cloudflare: gerbangnya (functions/_middleware.js) menulis nama di kode akses sebagai cookie, atau * untuk pemilik.
 const atasNama = /(?:^|; )bdh_nama=([A-Z0-9-]+|\*)/.exec(document.cookie)?.[1]
 if (atasNama && byId('akses')) {
   if (atasNama === '*') byId('akses').append(' Kamu masuk sebagai pemilik. ', tautan('Buat kode pembeli', '/kelola'))
-  else byId('akses').textContent = ' Akses atas nama ' + atasNama.replace(/-/g, ' ') + ', ' + (SEMUA ? 'semua batu.' : 'batu ' + BATUKU.map(j => JALUR[j].nama).join(', ') + '.')
+  else byId('akses').textContent = ' Akses atas nama ' + atasNama.replace(/-/g, ' ') + ', ' + (SEMUA ? 'semua batu.' : 'batu ' + BATUKU.map(j => JALUR[j].nama).join(', ') + '.') + ' '
+  if (atasNama !== '*') byId('akses').append(tautan('Perangkatmu', '/perangkat'))
   byId('akses').hidden = false
 }
 // Situs lengkap untuk pembeli sebagian batu: yang belum dimiliki ditandai di mana pun ia muncul, supaya tidak perlu diklik dulu untuk tahu.
