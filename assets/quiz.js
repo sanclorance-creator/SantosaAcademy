@@ -8,7 +8,8 @@ import { prepareQuestion, pulihkanSoal, sampleExam, pilihKuis, ringkasKuis, scor
 function kode(teks) {
   const el = document.createElement('code')
   if (teks.length < 23) { el.className = 'utuh'; el.textContent = teks; return el }
-  teks.split(/(?<=[,(|])(?=\S)(?<!\d,(?=\d))/).forEach((b, i) => el.append(...(i ? [document.createElement('wbr'), b] : [b])))
+  // Tanpa lookbehind, karena Safari sebelum 16.4 menolak seluruh file ini. Koma desimal seperti 1,5 tetap utuh.
+  teks.replace(/\d,(?=\d)|[,(|](?=\S)/g, m => m.length > 1 ? m : m + '\0').split('\0').forEach((b, i) => el.append(...(i ? [document.createElement('wbr'), b] : [b])))
   return el
 }
 
@@ -292,7 +293,7 @@ if (document.body.dataset.page === 'ujian' && (pilihan ? pilihan[2] > BUKA[pilih
   section.dataset.quizId = id
   section.dataset.mode = 'level'
   document.body.dataset.jalur = jalur
-  document.title = 'Teori ' + nama + ' | Belajar Data & HR'
+  document.title = 'Teori ' + nama + ' | Santosa Academy'
   document.getElementById('uj-judul').textContent = 'Teori ' + nama
   document.getElementById('uj-ket').textContent = l < level.length ? 'Bagian teori. Lulus ini, lulus praktiknya, dan kuasai semua modulnya, lalu kamu naik ke ' + level[l] + '.' : 'Bagian teori dari ujian terakhir ' + JALUR[jalur].nama + '. Setelah praktiknya juga lulus, batunya jadi cincin.'
   section.querySelector('.quiz__title').textContent = 'Sepuluh soal'

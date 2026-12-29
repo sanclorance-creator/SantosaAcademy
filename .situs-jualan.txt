@@ -182,6 +182,7 @@ assets/fonts/gantari-latin-wght-normal.woff2
 assets/fonts/hanken-grotesk-LICENSE.txt
 assets/fonts/hanken-grotesk-latin-wght-italic.woff2
 assets/fonts/hanken-grotesk-latin-wght-normal.woff2
+assets/jual.bintik.png
 assets/jual.css
 assets/jual.js
 assets/lab.js
@@ -194,7 +195,6 @@ assets/periksa.js
 assets/pindah.js
 assets/praktik.js
 assets/progress-core.js
-assets/qris.png
 assets/quiz-core.js
 assets/quiz.js
 assets/sql/LICENSE-sql.js.txt

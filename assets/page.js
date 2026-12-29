@@ -203,11 +203,19 @@ function kartuProyek(state) {
   }
 }
 
+// Ujian yang ditinggal di tengah: soalnya tersimpan di perangkat ini, nilainya belum ada.
+function sedang(jenis, id) {
+  try {
+    const c = JSON.parse(localStorage.getItem(jenis === 'teori' ? 'coba-bdh:jalan' : 'coba-bdh:praktik'))?.[id]
+    return !!c && (jenis === 'teori' ? c.j?.length > 0 : Object.keys(c).length > 0)
+  } catch { return false }
+}
+
 // ---------- progres ----------
 function rapor(state, h) {
   const skor = Object.values(state.quiz)
   const jumlah = PAGES.filter(p => p.jalur).length - TERKUNCI.length
-  const ringkas = { 'Modul dikuasai': h.kuasai + ' / ' + jumlah, 'Jam belajar': angka(h.menit / 60), 'Rata-rata kuis': skor.length ? angka(skor.reduce((a, b) => a + b, 0) / skor.length) : '–' }
+  const ringkas = { 'Modul dikuasai': h.kuasai + ' / ' + jumlah, 'Jam belajar': angka(h.menit / 60), 'Rata-rata nilai kuis': skor.length ? angka(skor.reduce((a, b) => a + b, 0) / skor.length) : '–' }
   if (!DEMO) Object.assign(ringkas, { 'Ujian akhir terbaik': state.exam == null ? '–' : state.exam + '%', 'Proyek selesai': Object.keys(state.proyek).length + ' / ' + PROYEK.length, 'Batu jadi cincin': h.cincin + ' / ' + BATUKU.length })
   byId('progress-summary').replaceChildren(...Object.entries(ringkas).map(([k, v]) => { const d = el('div'); d.append(el('dt', '', k), el('dd', '', v)); return d }))
   // Petak yang sudah dimulai tampil lengkap, sisanya cukup sebaris.
@@ -226,7 +234,7 @@ function rapor(state, h) {
   }
   byId('rapor-belum').hidden = !belum.length
   byId('rapor-belum').lastElementChild.replaceWith(sisa_)
-  byId('rapor').replaceChildren(...(mulai.length ? [] : [el('p', 'kosongan', 'Belum ada petak yang dimulai. Selesaikan satu modul, dan rapornya muncul di sini.')]), ...mulai.map(j => {
+  byId('rapor').replaceChildren(...(mulai.length ? [] : [el('p', 'kosongan', skor.length ? 'Kuis yang sudah kamu kerjakan belum ada yang mencapai ' + AMBANG.kuis + ' dari 10, jadi belum ada modul yang dihitung kamu kuasai. Ulangi kuisnya, dan rapornya muncul di sini.' : 'Belum ada petak yang dimulai. Selesaikan satu modul, dan rapornya muncul di sini.')]), ...mulai.map(j => {
     const r = el('article', 'rapor__batu')
     r.dataset.jalur = j.jalur
     r.id = 'rapor-' + j.jalur
@@ -304,8 +312,9 @@ function perbarui(state) {
     for (const [jenis, skor, lulus, dari] of [['teori', lv.ujian, lv.ujianLulus, 10], ['praktik', lv.praktik, lv.praktikLulus, SOAL_PRAKTIK]]) {
       const s = li.querySelector('[data-nilai="' + jenis + '"]')
       s.closest('a').classList.toggle('is-lulus', lulus)
-      s.textContent = skor == null ? 'Belum' : skor + '/' + dari
-      s.setAttribute('aria-label', skor == null ? 'belum dikerjakan' : (lulus ? 'lulus, ' : 'belum lulus, ') + skor + ' dari ' + dari)
+      const jalan = skor == null && sedang(jenis, j + '-l' + l)
+      s.textContent = jalan ? 'Lanjutkan' : skor == null ? 'Belum' : skor + '/' + dari
+      s.setAttribute('aria-label', jalan ? 'sudah dimulai, belum selesai' : skor == null ? 'belum dikerjakan' : (lulus ? 'lulus, ' : 'belum lulus, ') + skor + ' dari ' + dari)
     }
   }
   return h
@@ -487,4 +496,5 @@ pasangMenyusul()
 pasangSenter()
 pasangKurva()
 if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator)
-  Promise.resolve().then(() => navigator.serviceWorker.register('sw.js')).catch(() => {})
+  // Simpanan offline baru diisi setelah halamannya selesai dimuat dan browsernya senggang.
+  addEventListener('load', () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => navigator.serviceWorker.register('sw.js').catch(() => {})), 4000), { once: true })

@@ -141,7 +141,8 @@ function pasang(gaya, wadah) {
 }
 function mulai() {
   for (const gaya of GAYA) {
-    const wadah = document.querySelector(gaya.di)
+    let wadah = null
+    try { wadah = document.querySelector(gaya.di) } catch { /* browser lama belum mengenal :has() */ }
     // Tanpa WebGL, cahaya diam dari CSS yang tampil.
     if (wadah) try { return pasang(gaya, wadah) } catch (e) { return console.warn('urat cahaya dilewati:', e.message) }
   }

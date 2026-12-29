@@ -110,8 +110,13 @@ function pasang(i) {
   document.dispatchEvent(new CustomEvent('coba-bdh:slide', { detail: slide[i].id }))
 }
 // Tempat batu di satu slide. Di slide Harga, batunya kembali ke deretan yang bisa dipilih.
-function singgah(s) {
-  const g = s.id === 'harga' ? s.querySelector('.pilih__batu:has(:checked) img') ?? s.querySelector('.pilih__batu img')
+let baruDiambil = false
+function singgah(s, datang) {
+  // Masuk ke Harga tanpa membawa batu baru: tidak ada yang perlu menggelinding.
+  if (datang && s.id === 'harga' && !baruDiambil) return null
+  const dipilih = s.id === 'harga' && [...s.querySelectorAll('.pilih__batu input:checked')]
+  // di slide Harga hanya batu yang benar-benar dipilih yang ikut menggelinding
+  const g = dipilih ? (dipilih.find(k => k.value === terakhirDipilih) ?? dipilih[0])?.closest('label').querySelector('img')
     : s.id === 'isi' ? s.querySelector('.isi:not([hidden]) .cincin img') : s.querySelector('[data-singgah] img:last-of-type')
   // dihitung terhadap slidenya sendiri, karena slide tujuan masih menunggu di luar layar
   const k = g?.getBoundingClientRect(), u = s.getBoundingClientRect()
@@ -134,8 +139,9 @@ async function buka(i, e, catat = true) {
   // Semua yang mengubah susunan halaman dikerjakan di depan, sebelum ada yang bergerak.
   ke.classList.add('is-siap'); ke.scrollTop = 0
   pulihkan(ke)
-  const dekat = Math.abs(i - kini) === 1, A = dekat && singgah(dari), B = dekat && singgah(ke), G = gerak = [] // semua animasinya
+  const dekat = Math.abs(i - kini) === 1, A = dekat && singgah(dari), B = dekat && singgah(ke, true), G = gerak = [] // semua animasinya
   // batunya hanya menggelinding ke slide sebelahnya. Kalau melompat jauh lewat menu, slidenya saja yang bergeser
+  baruDiambil = false
   let terbang
   if (A && B) {
     const alas = Math.max(A.s, B.s)
@@ -163,6 +169,8 @@ async function buka(i, e, catat = true) {
     akar.classList.remove('is-terbang')
     for (const x of utama.querySelectorAll('[data-tuju]')) delete x.dataset.tuju
     if (sibuk) { sibuk = false; pasang(i) }
+    // tombol yang tadi ditekan ikut tersembunyi bersama slidenya, jadi fokusnya dipindah ke slide yang baru
+    if (document.activeElement === document.body || dari.contains(document.activeElement)) { ke.tabIndex = -1; ke.focus({ preventScroll: true }) }
     terbang?.remove()
     for (const x of G) x.cancel()
     if (antre) { const a = antre; antre = null; buka(a.i, null, a.catat) }
@@ -185,6 +193,8 @@ document.addEventListener('click', e => {
   buka(nomor(a.hash), e)
 })
 addEventListener('popstate', () => {
+  const terbuka = document.querySelector('dialog.bayar[open]')
+  if (terbuka) return terbuka.close()
   antre = null
   if (sibuk) { sibuk = false; for (const s of slide) for (const g of s.getAnimations()) g.cancel() }
   const i = nomor(location.hash)
@@ -194,7 +204,10 @@ addEventListener('popstate', () => {
 document.addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, select, [contenteditable], [role=tablist], dialog') || document.querySelector('dialog[open], .is-drawer-open')) return
   const arah = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key]
-  if (arah) { e.preventDefault(); buka(kini + arah) }
+  if (!arah) return
+  const s = slide[kini], halaman = e.key.startsWith('Page')
+  if (halaman && (arah > 0 ? s.scrollTop + s.clientHeight < s.scrollHeight - 2 : s.scrollTop > 0)) { e.preventDefault(); return s.scrollBy({ top: arah * s.clientHeight * 0.85, behavior: tenang.matches ? 'auto' : 'smooth' }) }
+  e.preventDefault(); buka(kini + arah)
 })
 // Roda dan usapan: isi slide digulir dulu sampai habis. Baru setelah berhenti sebentar dan digulir lagi, slidenya pindah.
 let mentok = 0
@@ -367,10 +380,13 @@ const kotak = [...pilih.querySelectorAll('[name=batu]')]
 const bagian = n => pilih.querySelector('[data-' + n + ']')
 const semua = bagian('semua')
 const tombolBayar = bagian('bayar')
+const kotakBayar = document.getElementById('bayar') // tidak ada selama penjualan belum dibuka
+let terakhirDipilih = ''
 const awal = { judul: bagian('judul').textContent, lagi: bagian('lagi').textContent, total: bagian('total').textContent }
 const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID')
 const urai = L => L.length < 3 ? L.join(' dan ') : L.slice(0, -1).join(', ') + ', dan ' + L.at(-1)
 let terpilih = []
+let berputar = false
 let tampil = 0
 let hitungan = 0
 
@@ -381,7 +397,7 @@ function turunkan(dari, ke) {
   if (tenang.matches || dari === ke) { tampil = ke; el.textContent = rp(ke); return }
   const mulai = performance.now()
   const jalan = t => {
-    const p = Math.min(1, (t - mulai) / 620), q = 1 - (1 - p) ** 3
+    const p = Math.min(1, Math.max(0, (t - mulai) / 620)), q = 1 - (1 - p) ** 3
     tampil = dari + (ke - dari) * q
     el.textContent = rp(p < 1 ? Math.round(tampil / 500) * 500 : ke)
     if (p < 1) hitungan = requestAnimationFrame(jalan)
@@ -408,7 +424,8 @@ function hitung(gerak = true) {
   else { tampil = jadi; bagian('total').textContent = rp(jadi) }
   bagian('lagi').textContent = !n ? awal.lagi : penuh ? 'Sepuluh materi terbuka sampai level terakhir.' : n === 1 ? 'Tambah satu batu lagi, totalnya ' + rp(harga[2]) + ', bukan ' + rp(harga[1] * 2) + '.' : 'Tambah satu batu lagi, totalnya jadi ' + rp(harga[n + 1]) + '.'
   semua.textContent = penuh ? 'Kosongkan' : 'Pilih semua'
-  if (tombolBayar) tombolBayar.disabled = !n
+  if (tombolBayar) tombolBayar.disabled = !n || !kotakBayar || berputar
+  for (const k of kotak) k.closest('label').classList.toggle('is-ya', k.checked)
   terpilih = nama
 }
 // Semua batu diambil: kesepuluhnya terbang dari tempatnya, berputar mengelilingi satu lingkaran, lalu masuk satu per satu ke kotak total.
@@ -418,9 +435,12 @@ async function rayakan() {
   const lama = kotak.filter(k => k.checked).length
   for (const k of kotak) k.checked = true
   if (tenang.matches || pesta) return hitung()
+  // Selama batunya berputar, totalnya belum yang baru. Tombol bayarnya dikunci sampai selesai.
+  if (tombolBayar) tombolBayar.disabled = true
+  berputar = true
   const kartu = kotak.map(k => k.closest('label').querySelector('img'))
   const G = await Promise.all(kartu.map(async g => { const b = new Image(); b.src = g.src.replace('-k.webp', '.webp'); try { await b.decode(); return b } catch { return g } }))
-  if (slide[kini].id !== 'harga') return hitung()
+  if (slide[kini].id !== 'harga') { berputar = false; return hitung() }
   const W = kotak.map(k => getComputedStyle(k.closest('label')).getPropertyValue('--c-rgb').trim().replace(/\s+/g, ','))
   const kanvas = document.createElement('canvas'), c = kanvas.getContext('2d'), u = utama.getBoundingClientRect(), r = Math.min(devicePixelRatio || 1, 1.5)
   kanvas.className = 'pesta'; kanvas.setAttribute('aria-hidden', 'true'); kanvas.width = u.width * r; kanvas.height = u.height * r
@@ -482,11 +502,12 @@ async function rayakan() {
     }
     bingkai = requestAnimationFrame(gambar)
   })
-  cancelAnimationFrame(bingkai); kanvas.remove(); pesta = null
-  if (lama < 10 || kotak.every(k => k.checked)) hitung()
+  cancelAnimationFrame(bingkai); kanvas.remove(); pesta = null; berputar = false
+  hitung()
 }
 function ambil(j) {
   pilihHarga(document.getElementById('tb-pilih'))
+  terakhirDipilih = j; baruDiambil = true
   if (j === 'semua') { tunggu = true; return }
   for (const k of kotak) if (k.value === j) k.checked = true
   hitung()
@@ -494,26 +515,66 @@ function ambil(j) {
 // Dari slide lain, putarannya menunggu sampai slide Harga benar-benar sampai.
 document.addEventListener('coba-bdh:slide', e => { if (tunggu && e.detail === 'harga') { tunggu = false; rayakan() } })
 semua.hidden = false
-semua.onclick = () => { if (!kotak.every(k => k.checked)) return rayakan(); for (const k of kotak) k.checked = false; hitung() }
-pilih.addEventListener('change', () => kotak.every(k => k.checked) ? rayakan() : hitung())
+semua.onclick = e => { if (berputar || e.detail > 1) return; if (!kotak.every(k => k.checked)) return rayakan(); for (const k of kotak) k.checked = false; hitung() }
+pilih.addEventListener('change', e => { if (e.target.checked) terakhirDipilih = e.target.value; if (berputar) pesta?.(); kotak.every(k => k.checked) ? rayakan() : hitung() })
+// Browser mengisi lagi centangnya saat halaman dibuka lewat tombol kembali, sesudah skrip ini jalan.
+addEventListener('pageshow', () => setTimeout(() => { if (!berputar) hitung(false) }))
 pilih.addEventListener('submit', e => e.preventDefault())
 
 // ---------- pembayaran ----------
-const kotakBayar = document.getElementById('bayar')
 if (kotakBayar) {
-  const nama = document.getElementById('byr-nama')
-  const kirim = kotakBayar.querySelector('[data-byr-kirim]')
-  const tulis = () => {
-    const n = terpilih.length, apa = n === kotak.length ? 'semua batu (' + n + ')' : n + ' batu: ' + urai(terpilih)
-    for (const x of kotakBayar.querySelectorAll('[data-byr-total]')) x.textContent = rp(harga[n])
-    kotakBayar.querySelector('[data-byr-apa]').textContent = 'Untuk ' + apa + '.'
-    kirim.href = 'https://wa.me/' + pilih.dataset.wa + '?text=' + encodeURIComponent('Halo, aku sudah bayar lewat QRIS untuk Belajar Data & HR.\n\nBatu: ' + (n === kotak.length ? 'semua (' + n + ')' : urai(terpilih) + ' (' + n + ')') + '\nTotal: ' + rp(harga[n]) + '\nNama untuk kode: ' + nama.value.trim() + '\n\nIni bukti bayarnya:')
+  const nama = document.getElementById('byr-nama'), telepon = document.getElementById('byr-wa')
+  const kirim = kotakBayar.querySelector('[data-byr-kirim]'), hasil = kotakBayar.querySelector('[data-byr-hasil]')
+  const pencatat = kotakBayar.dataset.pesanan // Web App yang mencatat pesanan. Kosong: pesanannya hanya lewat WhatsApp.
+  let nomor = '', untuk = ''
+  // Contoh: SA-261230-7KQ2. Tanggalnya WIB. Nomor yang sama dipakai selama batunya tidak diganti, jadi menekan dua kali tidak membuat dua pesanan.
+  const nomorBaru = () => 'SA-' + new Date(Date.now() + 7 * 36e5).toISOString().slice(2, 10).replaceAll('-', '') + '-' + [...crypto.getRandomValues(new Uint8Array(4))].map(b => '23456789ABCDEFGHJKMNPQRSTVWXYZAB'[b & 31]).join('')
+  const rapi = t => { const a = t.replace(/\D/g, '').replace(/^(?:0062|62|0)/, ''); return /^8\d{7,11}$/.test(a) ? '62' + a : '' }
+  const isian = [[nama, () => nama.value.trim() ? '' : 'Isi namanya dulu. Nama ini dipakai untuk kodemu.'], [telepon, () => rapi(telepon.value) ? '' : telepon.value.trim() ? 'Nomornya belum pas. Contohnya 0812 3456 7890.' : 'Isi nomor WhatsApp yang dipakai menerima kode.']]
+  const tandai = (el, salah) => {
+    el.classList.toggle('is-kurang', !!salah); el.setAttribute('aria-invalid', String(!!salah))
+    const p = document.getElementById(el.id + '-salah'); p.textContent = salah; p.hidden = !salah
   }
-  tombolBayar.onclick = () => { tulis(); kotakBayar.showModal(); kotakBayar.scrollTop = 0 }
-  nama.oninput = () => { nama.classList.remove('is-kurang'); tulis() }
-  kirim.onclick = e => { if (!nama.value.trim()) { e.preventDefault(); nama.classList.add('is-kurang'); nama.placeholder = 'Isi namanya dulu'; nama.focus() } }
+  const tulis = () => {
+    const n = terpilih.length, semuanya = n === kotak.length, apa = semuanya ? 'semua batu (' + n + ')' : n + ' batu: ' + urai(terpilih)
+    if (untuk !== apa) { untuk = apa; nomor = nomorBaru(); hasil.hidden = true }
+    for (const x of kotakBayar.querySelectorAll('[data-byr-total]')) x.textContent = rp(harga[n])
+    kotakBayar.querySelector('[data-byr-apa]').textContent = 'Untuk ' + apa + '. Nomor pesanan ' + nomor + '.'
+    kirim.href = 'https://wa.me/' + pilih.dataset.wa + '?text=' + encodeURIComponent('Halo, aku sudah bayar lewat QRIS untuk Belajar Data & HR.\n\nNomor pesanan: ' + nomor + '\nBatu: ' + (semuanya ? 'semua (' + n + ')' : urai(terpilih) + ' (' + n + ')') + '\nTotal: ' + rp(harga[n]) + '\nNama untuk kode: ' + nama.value.trim() + '\n\nIni bukti bayarnya:')
+  }
+  // Tidak ditunggu dan tidak pernah menahan pembeli. Kalau gagal, dicoba dua kali lagi. Nomor yang sama tidak dicatat dua kali oleh penerimanya.
+  async function catat() {
+    if (!pencatat) return
+    const isi = JSON.stringify({ nomor, nama: nama.value.trim(), wa: rapi(telepon.value), batu: kotak.filter(k => k.checked).map(k => k.value), total: harga[terpilih.length] })
+    for (const jeda of [0, 2500, 8000]) {
+      await new Promise(r => setTimeout(r, jeda))
+      // tanpa header tambahan, supaya browser tidak bertanya izin dulu ke Google
+      try { const r = await fetch(pencatat, { method: 'POST', body: isi, keepalive: true }); if ((await r.json()).ok) return } catch { /* dicoba lagi */ }
+    }
+  }
+  tombolBayar.onclick = () => {
+    if (berputar) return
+    hitung(false) // dihitung ulang dari centang yang sebenarnya, tepat sebelum nominalnya ditulis
+    if (!terpilih.length) return
+    tulis(); kotakBayar.showModal(); kotakBayar.scrollTop = 0
+    try { history.pushState({ bayar: 1 }, '') } catch { /* halaman di dalam bingkai yang melarangnya */ }
+  }
+  // Tombol kembali menutup kotak ini, bukan memindahkan halaman di belakangnya.
+  kotakBayar.addEventListener('close', () => { if (history.state?.bayar) history.back() })
+  for (const [el, cek] of isian) { el.oninput = () => { if (el.classList.contains('is-kurang')) tandai(el, cek()); tulis() } }
+  kirim.onclick = e => {
+    let pertama
+    for (const [el, cek] of isian) { const s = cek(); tandai(el, s); if (s) pertama ??= el }
+    if (pertama) { e.preventDefault(); return pertama.focus() }
+    tulis(); catat()
+    hasil.textContent = 'Pesanan ' + nomor + ' tinggal menunggu bukti bayarmu di WhatsApp. Kalau WhatsApp tidak terbuka, tekan tombolnya sekali lagi.'; hasil.hidden = false
+  }
   kotakBayar.querySelector('[data-tutup]').onclick = () => kotakBayar.close()
-  kotakBayar.onclick = e => { if (e.target === kotakBayar) kotakBayar.close() }
+  // Hanya ketukan di luar kotaknya yang menutup. Ketukan yang meleset di dalam kotak punya sasaran yang sama, jadi letaknya yang dilihat.
+  let diLuar = false
+  const luar = e => { const k = kotakBayar.getBoundingClientRect(); return e.target === kotakBayar && (e.clientX < k.left || e.clientX > k.right || e.clientY < k.top || e.clientY > k.bottom) }
+  kotakBayar.onpointerdown = e => { diLuar = luar(e) }
+  kotakBayar.onclick = e => { if (diLuar && luar(e)) kotakBayar.close() }
 }
 
 // ---------- mulai ----------
@@ -526,4 +587,4 @@ if (diminta[0]) { const t = document.getElementById(diminta.length > 1 ? 'rk-sem
 hitung(false)
 pasang(nomor(location.hash))
 kendali.hidden = false
-akar.classList.add('dek-siap')
+akar.classList.add('dek-aktif', 'dek-siap') // yang pertama bisa sudah dilepas kalau skrip ini datang terlambat

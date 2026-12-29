@@ -194,8 +194,28 @@ function initModuleFilter() {
   const lists = Array.from(sideNav.querySelectorAll('.side-nav__list'));
   const mqDesktop = window.matchMedia('(min-width: 99999px)');
 
+  // Di situs jualan, modul berbayar tidak ada di daftar. Judulnya ditambahkan saat pertama kali mencari, dengan gembok.
+  let menambah;
+  const tambahKunci = () => (menambah ??= import('./catalog.js').then(({ DEMO, KUNCI }) => {
+    if (!DEMO) return;
+    KUNCI.forEach(([jalur, judul]) => {
+      const list = sideNav.querySelector(`details[data-jalur="${jalur}"] .side-nav__list`);
+      if (!list) return;
+      const li = document.createElement('li');
+      li.className = 'is-kunci';
+      li.innerHTML = '<a class="side-nav__link"><span class="side-nav__code"><span class="gembok" aria-hidden="true"></span></span><span class="side-nav__label"></span></a>';
+      const a = li.firstChild;
+      a.href = `./?batu=${jalur}#harga`;
+      a.lastChild.textContent = judul;
+      a.lastChild.insertAdjacentHTML('beforeend', '<small>Terbuka dengan batunya</small>');
+      list.append(li);
+    });
+    applyFilter();
+  }).catch(() => { menambah = undefined; }));
+
   const applyFilter = () => {
     const q = input.value.trim().toLowerCase();
+    if (q) tambahKunci();
     if (field) field.classList.toggle('has-value', q.length > 0);
 
     let totalVisible = 0;
@@ -209,7 +229,7 @@ function initModuleFilter() {
       items.forEach((li) => {
         const link = li.querySelector('.side-nav__link');
         const text = (link ? link.textContent : li.textContent || '').toLowerCase();
-        const match = !q || groupMatch || text.includes(q);
+        const match = li.classList.contains('is-kunci') ? !!q && text.includes(q) : !q || groupMatch || text.includes(q);
         li.hidden = !match;
         if (match) groupVisible += 1;
       });
