@@ -95,6 +95,7 @@ function pasang(gaya, wadah) {
   if (diam) mutu = 0.62
   const pakai = n => { tingkat = n; mutu = TINGKAT[n]; J = []; ukur(); lalu = 0 }
   function timbang(jeda) {
+    if (jeda > 600) { J = []; return } // jendelanya sedang tertutup, bukan komputernya yang lambat
     if (jeda > 90 && jeda < 600 && ++tersendat > 2 && !pasti) { tersendat = 0; pasti = true; if (tingkat) pakai(tingkat - 1); else diam = true; return simpan() }
     J.push(Math.min(100, jeda))
     if (J.length < 26) return
