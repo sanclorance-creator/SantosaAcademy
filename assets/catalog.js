@@ -38,7 +38,7 @@ export const PAGES = [
   {"slug": "sq-09-kohort-dan-funnel", "jalur": "sq", "level": 3, "nomor": 3, "code": "SQL 3.3", "title": "Kohort, funnel, dan tren", "minutes": 90, "bisa": ["Membuat tabel retensi per angkatan", "Menghitung konversi tiap tahap funnel", "Mengisi bulan yang kosong supaya tren jujur"]},
   {"slug": "sq-10-query-cepat", "jalur": "sq", "level": 4, "nomor": 1, "code": "SQL 4.1", "title": "Query cepat", "minutes": 85, "bisa": ["Membaca EXPLAIN QUERY PLAN", "Memilih kolom yang pantas diberi indeks", "Menulis ulang query yang lambat"]},
   {"slug": "sq-11-model-dan-kualitas-data", "jalur": "sq", "level": 4, "nomor": 2, "code": "SQL 4.2", "title": "Model & kualitas data", "minutes": 95, "bisa": ["Merancang tabel fakta dan dimensi", "Membuat view untuk definisi metrik", "Menulis tes kualitas data"]},
-  {"slug": "sq-12-kasus-senior", "jalur": "sq", "level": 4, "nomor": 3, "code": "SQL 4.3", "title": "Kasus senior & wawancara", "minutes": 110, "bisa": ["Memecahkan soal gaps and islands", "Menelusuri struktur atasan dengan rekursi", "Menjelaskan jawaban sambil berpikir di wawancara"]},
+  {"slug": "sq-12-kasus-senior", "jalur": "sq", "level": 4, "nomor": 3, "code": "SQL 4.3", "title": "Kasus lanjutan & wawancara", "minutes": 110, "bisa": ["Memecahkan soal gaps and islands", "Menelusuri struktur atasan dengan rekursi", "Menjelaskan jawaban sambil berpikir di wawancara"]},
   {"slug": "py-05-logika-fungsi-error", "jalur": "py", "level": 1, "nomor": 2, "code": "Python 1.2", "title": "Logika, fungsi, dan error", "minutes": 80, "bisa": ["Menulis list comprehension", "Membaca dan menulis file", "Menangani error dengan try dan except"]},
   {"slug": "py-06-tanggal-dan-teks", "jalur": "py", "level": 2, "nomor": 2, "code": "Python 2.2", "title": "Tanggal & teks", "minutes": 80, "bisa": ["Mengolah tanggal dengan .dt dan resample", "Mencari pola teks dengan regex", "Mengubah bentuk tabel dengan melt dan pivot"]},
   {"slug": "py-07-uji-hipotesis-dan-regresi", "jalur": "st", "level": 2, "nomor": 2, "code": "Statistik 2.2", "title": "Uji hipotesis & regresi di Python", "minutes": 100, "bisa": ["Memilih uji statistik yang tepat", "Melaporkan selang kepercayaan dan effect size", "Membaca hasil regresi"]},
@@ -126,7 +126,7 @@ export const QUIZZES = [
   {"id": "sq-09", "slug": "sq-09-kohort-dan-funnel", "code": "SQL 3.3", "title": "Kohort, funnel, dan tren", "soal": 30},
   {"id": "sq-10", "slug": "sq-10-query-cepat", "code": "SQL 4.1", "title": "Query cepat", "soal": 30},
   {"id": "sq-11", "slug": "sq-11-model-dan-kualitas-data", "code": "SQL 4.2", "title": "Model & kualitas data", "soal": 30},
-  {"id": "sq-12", "slug": "sq-12-kasus-senior", "code": "SQL 4.3", "title": "Kasus senior & wawancara", "soal": 30},
+  {"id": "sq-12", "slug": "sq-12-kasus-senior", "code": "SQL 4.3", "title": "Kasus lanjutan & wawancara", "soal": 30},
   {"id": "py-05", "slug": "py-05-logika-fungsi-error", "code": "Python 1.2", "title": "Logika, fungsi, dan error", "soal": 30},
   {"id": "py-06", "slug": "py-06-tanggal-dan-teks", "code": "Python 2.2", "title": "Tanggal & teks", "soal": 30},
   {"id": "py-07", "slug": "py-07-uji-hipotesis-dan-regresi", "code": "Statistik 2.2", "title": "Uji hipotesis & regresi di Python", "soal": 30},
@@ -183,7 +183,7 @@ export const UJIAN = ["da-l1", "da-l2", "da-l3", "da-l4", "sq-l1", "sq-l2", "sq-
 export const V1 = {"pages": 19, "quizzes": 17};
 export const V2 = {"pages": 27, "quizzes": 25};
 export const V3 = {"pages": 50, "quizzes": 48, "levels": 16};
-export const BERKAS = {"assets/bank-da.json": "assets/bank-da.json?v=176bf960", "assets/bank-sq.json": "assets/bank-sq.json?v=7f431d24", "assets/bank-py.json": "assets/bank-py.json?v=6d70219d", "assets/bank-pb.json": "assets/bank-pb.json?v=f3868f56", "assets/bank-st.json": "assets/bank-st.json?v=23a37a66", "assets/bank-ed.json": "assets/bank-ed.json?v=7ed12c77", "assets/bank-hr.json": "assets/bank-hr.json?v=a0d9a88b", "assets/bank-mk.json": "assets/bank-mk.json?v=226842d5", "assets/bank-sl.json": "assets/bank-sl.json?v=3c0ba429", "assets/bank-ku.json": "assets/bank-ku.json?v=38783463", "assets/sql/pekerja.js": "assets/sql/pekerja.js?v=3a3c329d", "latihan/kantor.db": "latihan/kantor.db?v=f9c4bb62", "latihan/toko-online.db": "latihan/toko-online.db?v=78212071"};
+export const BERKAS = {"assets/bank-da.json": "assets/bank-da.json?v=95fc9347", "assets/bank-sq.json": "assets/bank-sq.json?v=7f431d24", "assets/bank-py.json": "assets/bank-py.json?v=6d70219d", "assets/bank-pb.json": "assets/bank-pb.json?v=c6d9bb4c", "assets/bank-st.json": "assets/bank-st.json?v=23a37a66", "assets/bank-ed.json": "assets/bank-ed.json?v=7ed12c77", "assets/bank-hr.json": "assets/bank-hr.json?v=a0d9a88b", "assets/bank-mk.json": "assets/bank-mk.json?v=226842d5", "assets/bank-sl.json": "assets/bank-sl.json?v=3c0ba429", "assets/bank-ku.json": "assets/bank-ku.json?v=38783463", "assets/sql/pekerja.js": "assets/sql/pekerja.js?v=3a3c329d", "latihan/kantor.db": "latihan/kantor.db?v=f9c4bb62", "latihan/toko-online.db": "latihan/toko-online.db?v=78212071"};
 export const DEMO = true;
 // alamat situs jualan, untuk batu yang belum dibeli
 export const JUALAN = "";
@@ -202,7 +202,7 @@ export const JALUR = {
    "Beginner",
    "Junior",
    "Intermediate",
-   "Senior"
+   "Advanced"
   ],
   "batu": "bacan",
   "nama_batu": "Bacan",
@@ -223,7 +223,7 @@ export const JALUR = {
    "Beginner",
    "Junior",
    "Intermediate",
-   "Senior"
+   "Advanced"
   ],
   "batu": "spiritus",
   "nama_batu": "Spiritus",
@@ -233,7 +233,7 @@ export const JALUR = {
    "Mengambil, menyaring, dan meringkas data dari satu tabel.",
    "Menggabungkan beberapa tabel dan merancang tabel sendiri.",
    "Menulis query bertingkat, membandingkan antarwaktu, dan membaca kohort.",
-   "Membuat query cepat, merancang model data, dan menjawab soal wawancara senior."
+   "Membuat query cepat, merancang model data, dan menjawab soal wawancara tingkat lanjut."
   ]
  },
  "py": {
@@ -244,7 +244,7 @@ export const JALUR = {
    "Beginner",
    "Junior",
    "Intermediate",
-   "Senior"
+   "Advanced"
   ],
   "batu": "wonogiri",
   "nama_batu": "Fire Opal",
@@ -265,7 +265,7 @@ export const JALUR = {
    "Beginner",
    "Junior",
    "Intermediate",
-   "Senior"
+   "Advanced"
   ],
   "batu": "belimbing",
   "nama_batu": "Belimbing",
@@ -320,7 +320,7 @@ export const JALUR = {
    "Beginner",
    "Junior",
    "Intermediate",
-   "Senior"
+   "Advanced"
   ],
   "batu": "raflesia",
   "nama_batu": "Raflesia",
@@ -387,7 +387,7 @@ export const JALUR = {
 };
 export const DISPLAY_ORDER = ["00-mulai-di-sini", "da-02-excel-fondasi", "da-03-excel-rumus-inti", "da-04-excel-lookup-tanggal-teks", "da-05-excel-data-cleaning", "da-06-excel-pivottable", "da-07-excel-visualisasi-dashboard", "da-10-power-query", "da-11-model-data-dan-dax", "da-12-skenario-dan-peramalan", "sq-01-mengambil-data", "sq-02-meringkas-data", "sq-05-teks-tanggal-kosong", "sq-03-menggabungkan-tabel", "sq-06-subquery-dan-himpunan", "sq-07-merancang-tabel", "sq-04-query-bertingkat", "sq-08-window-function", "sq-09-kohort-dan-funnel", "sq-10-query-cepat", "sq-11-model-dan-kualitas-data", "sq-12-kasus-senior", "py-01-dasar-python", "py-05-logika-fungsi-error", "py-02-pandas", "py-03-meringkas-dan-membersihkan", "py-06-tanggal-dan-teks", "py-04-grafik-dan-statistik", "py-08-sql-api-json", "py-09-laporan-otomatis", "py-10-machine-learning", "py-11-kode-yang-bisa-dipercaya", "py-12-proyek-akhir", "pb-01-laporan-pertama", "pb-02-membersihkan-di-power-query", "pb-03-visual-yang-tepat", "pb-04-model-bintang", "pb-05-measure-pertama", "pb-06-laporan-yang-bisa-ditelusuri", "pb-07-calculate-dan-konteks", "pb-08-membandingkan-waktu", "pb-09-satu-layar-lima-detik", "pb-10-model-yang-cepat", "pb-11-berbagi-dan-mengamankan", "pb-12-proyek-portofolio", "st-01-pusat-dan-sebaran", "st-02-peluang-dan-distribusi", "st-03-sampel-dan-ketidakpastian", "da-08-statistik-untuk-analis", "py-07-uji-hipotesis-dan-regresi", "st-04-eksperimen-ab", "da-01-apa-itu-data-analyst", "ed-01-kenalan-dengan-data", "ed-02-satu-kolom-dulu", "ed-03-membandingkan-kelompok", "ed-04-waktu-dan-keanehan", "da-09-langkah-berikutnya", "hr-01-peta-dunia-hr", "hr-02-rekrutmen-dan-seleksi", "hr-03-onboarding-dan-pengembangan", "hr-04-manajemen-kinerja", "hr-05-kompensasi-dan-aturan-ketenagakerjaan", "hr-06-engagement-dan-hubungan-karyawan", "hr-09-analisis-jabatan", "hr-10-payroll", "hr-07-people-analytics", "hr-11-perencanaan-tenaga-kerja", "hr-12-desain-organisasi", "hr-08-karier-dan-portofolio", "mk-01-corong-pemasaran", "mk-02-biaya-dan-hasil-iklan", "mk-03-nilai-pelanggan", "mk-04-segmentasi-rfm", "mk-05-retensi-dan-kohort", "mk-06-atribusi-dan-anggaran", "sl-01-membaca-penjualan", "sl-02-produk-dan-wilayah", "sl-03-perilaku-pembelian", "sl-04-target-dan-tim", "sl-05-pipeline-penjualan", "sl-06-meramal-penjualan", "ku-01-membaca-laba-rugi", "ku-02-margin-dan-titik-impas", "ku-03-anggaran-dan-realisasi", "ku-04-arus-kas-dan-neraca", "ku-05-piutang-dan-persediaan", "ku-06-proyeksi-dan-kelayakan", "kunci-jawaban"];
 export const PRAKTIK = {"da-l1": "praktik-excel-1.html", "da-l2": "praktik-excel-2.html", "da-l3": "praktik-excel-3.html", "da-l4": "praktik-excel-4.html", "sq-l1": "praktik-sql-1.html", "sq-l2": "praktik-sql-2.html", "sq-l3": "praktik-sql-3.html", "sq-l4": "praktik-sql-4.html", "py-l1": "praktik-python-1.html", "py-l2": "praktik-python-2.html", "py-l3": "praktik-python-3.html", "py-l4": "praktik-python-4.html", "pb-l1": "praktik-power-bi-1.html", "pb-l2": "praktik-power-bi-2.html", "pb-l3": "praktik-power-bi-3.html", "pb-l4": "praktik-power-bi-4.html", "st-l1": "praktik-statistik-1.html", "st-l2": "praktik-statistik-2.html", "ed-l1": "praktik-eda-1.html", "ed-l2": "praktik-eda-2.html", "hr-l1": "praktik-hr-1.html", "hr-l2": "praktik-hr-2.html", "hr-l3": "praktik-hr-3.html", "hr-l4": "praktik-hr-4.html", "mk-l1": "praktik-marketing-1.html", "mk-l2": "praktik-marketing-2.html", "sl-l1": "praktik-sales-1.html", "sl-l2": "praktik-sales-2.html", "ku-l1": "praktik-keuangan-1.html", "ku-l2": "praktik-keuangan-2.html"};
-export const PROYEK = [{"id": "01", "slug": "proyek-pesanan-ramai-uangnya-turun", "judul": "Pesanan ramai, uangnya turun", "tingkat": "Junior", "angka": 6, "rubrik": 8}, {"id": "02", "slug": "proyek-kampanye-mana-yang-dihentikan", "judul": "Kampanye mana yang dihentikan", "tingkat": "Junior", "angka": 6, "rubrik": 8}, {"id": "03", "slug": "proyek-checkout-baru", "judul": "Checkout baru, dipasang atau tidak", "tingkat": "Intermediate", "angka": 6, "rubrik": 8}, {"id": "04", "slug": "proyek-diskon-pelanggan-baru", "judul": "Diskon pelanggan baru", "tingkat": "Intermediate", "angka": 6, "rubrik": 8}, {"id": "05", "slug": "proyek-lima-ratus-hadiah", "judul": "Lima ratus hadiah akhir tahun", "tingkat": "Intermediate", "angka": 6, "rubrik": 8}, {"id": "06", "slug": "proyek-gudang-retur-penuh", "judul": "Gudang retur penuh", "tingkat": "Junior", "angka": 6, "rubrik": 8}, {"id": "07", "slug": "proyek-ongkir-luar-jawa", "judul": "Ongkir luar Jawa", "tingkat": "Intermediate", "angka": 6, "rubrik": 8}, {"id": "08", "slug": "proyek-angka-yang-tidak-pernah-cocok", "judul": "Angka yang tidak pernah cocok", "tingkat": "Junior", "angka": 6, "rubrik": 8}, {"id": "09", "slug": "proyek-stok-ramadan", "judul": "Stok Ramadan 2027", "tingkat": "Senior", "angka": 6, "rubrik": 8}, {"id": "10", "slug": "proyek-satu-layar-untuk-direksi", "judul": "Satu layar untuk direksi", "tingkat": "Senior", "angka": 6, "rubrik": 8}];
+export const PROYEK = [{"id": "01", "slug": "proyek-pesanan-ramai-uangnya-turun", "judul": "Pesanan ramai, uangnya turun", "tingkat": "Junior", "angka": 6, "rubrik": 8}, {"id": "02", "slug": "proyek-kampanye-mana-yang-dihentikan", "judul": "Kampanye mana yang dihentikan", "tingkat": "Junior", "angka": 6, "rubrik": 8}, {"id": "03", "slug": "proyek-checkout-baru", "judul": "Checkout baru, dipasang atau tidak", "tingkat": "Intermediate", "angka": 6, "rubrik": 8}, {"id": "04", "slug": "proyek-diskon-pelanggan-baru", "judul": "Diskon pelanggan baru", "tingkat": "Intermediate", "angka": 6, "rubrik": 8}, {"id": "05", "slug": "proyek-lima-ratus-hadiah", "judul": "Lima ratus hadiah akhir tahun", "tingkat": "Intermediate", "angka": 6, "rubrik": 8}, {"id": "06", "slug": "proyek-gudang-retur-penuh", "judul": "Gudang retur penuh", "tingkat": "Junior", "angka": 6, "rubrik": 8}, {"id": "07", "slug": "proyek-ongkir-luar-jawa", "judul": "Ongkir luar Jawa", "tingkat": "Intermediate", "angka": 6, "rubrik": 8}, {"id": "08", "slug": "proyek-angka-yang-tidak-pernah-cocok", "judul": "Angka yang tidak pernah cocok", "tingkat": "Junior", "angka": 6, "rubrik": 8}, {"id": "09", "slug": "proyek-stok-ramadan", "judul": "Stok Ramadan 2027", "tingkat": "Advanced", "angka": 6, "rubrik": 8}, {"id": "10", "slug": "proyek-satu-layar-untuk-direksi", "judul": "Satu layar untuk direksi", "tingkat": "Advanced", "angka": 6, "rubrik": 8}];
 export const AMBANG = {"kuis": 7, "ujian": 7, "praktik": 6};
 export const SOAL_PRAKTIK = 8;
 export const EXAM_QUESTION_COUNT = 30;

@@ -202,6 +202,7 @@ assets/sql/sql-wasm.js
 assets/sql/sql-wasm.wasm
 assets/store.js
 assets/ui.js
+bantuan.html
 da-01-apa-itu-data-analyst.html
 da-02-excel-fondasi.html
 da-03-excel-rumus-inti.html
