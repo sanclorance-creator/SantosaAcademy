@@ -65,9 +65,11 @@ function beranda(state, h) {
   if (tuju) {
     lanjut.href = tuju.url
     lanjut.dataset.jalur = tuju.jalur
+    lanjut.dataset.progres = ''   // tombolnya milik progres, jadi tidak lagi mengikuti batu yang tampil
     lanjut.title = tuju.teks
     byId('continue-label').textContent = 'Lanjut ' + tuju.nama
   } else if (!lain) {
+    lanjut.dataset.progres = ''
     lanjut.href = DEMO ? '#harga' : SEMUA ? 'proyek' : 'progres'
     byId('continue-label').textContent = DEMO ? 'Lihat harga' : SEMUA ? 'Kerjakan proyek' : 'Lihat rapor'
   }

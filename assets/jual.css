@@ -32,7 +32,7 @@
 /* Slide sebelah, dan slide yang tombolnya sedang ditunjuk, sudah digambar lebih dulu di belakang slide yang tampil, nyaris bening.
    Saat dipanggil, kartu grafis tinggal menggesernya, tidak ada yang dilukis di tengah jalan. */
 .dek-aktif .slide.is-kini, .dek-aktif:not(.dek-siap) .slide--beranda, .slide.is-siap { visibility: visible; }
-.dek-siap .slide { will-change: transform, opacity; } .slide.is-siap:not(.is-kini) { z-index: -1; opacity: 0.004; pointer-events: none; } .is-terbang .slide.is-siap:not(.is-kini) { z-index: 1; } .slide:not(.is-kini) .asah__batu, .is-terbang .asah__batu { animation-play-state: paused; }
+.dek-siap .slide { will-change: transform, opacity; } .slide.is-siap:not(.is-kini) { z-index: -1; opacity: 0.0005; pointer-events: none; } .is-terbang .slide.is-siap:not(.is-kini) { z-index: 1; } .slide:not(.is-kini) .asah__batu, .is-terbang .asah__batu { animation-play-state: paused; }
 /* tepi kiri kanannya memudar, supaya sambungan dua slide yang bergeser tidak terlihat seperti garis */
 .dek-aktif .slide { background: linear-gradient(90deg, var(--malam), transparent 10%, transparent 90%, var(--malam)), var(--cahaya, none); }
 .dek-aktif .slide { isolation: isolate; }
@@ -144,7 +144,7 @@
 .harga__banding, .harga__cara { margin-top: clamp(1rem, 3svh, 1.8rem); }
 .banding { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .banding :is(th, td) { padding: 0.62rem 1rem; border-bottom: 1px solid var(--garis); text-align: left; vertical-align: top; font-weight: 400; line-height: 1.35; } .banding :is(th, td):first-child { padding-left: 0; } .banding thead th { font-weight: 500; font-size: 1.1rem; } .banding tbody th { width: 30%; color: var(--kabut); } .banding :is(td, th):nth-child(4) { background: rgb(233 180 76 / 0.09); color: #f3e2bd; } .banding thead th:nth-child(4) { border-radius: 12px 12px 0 0; } .banding tbody tr:last-child :is(td, th) { border-bottom: 0; } .banding tbody tr:last-child td { font-size: 1.15rem; } .banding tbody tr:last-child td:nth-child(4) { border-radius: 0 0 12px 12px; }
 /* ketiga bagiannya menempati tempat yang sama, jadi berganti tab tidak menggeser judulnya */
-@media (min-width: 901px) { .dek-siap :is(.harga__muat, .isi__muat) { display: grid; } .dek-siap :is(.harga__muat, .isi__muat) > * { grid-area: 1 / 1; min-width: 0; } .dek-siap .harga__muat > [hidden] { display: block !important; visibility: hidden; } .dek-siap .isi__muat > [hidden] { display: grid !important; visibility: hidden; } .dek-siap .isi__muat > * { align-content: start; } }
+@media (min-width: 901px) { .dek-siap :is(.harga__muat, .isi__muat) { display: grid; } .dek-siap :is(.harga__muat, .isi__muat) > * { grid-area: 1 / 1; min-width: 0; } .dek-siap .harga__muat > [hidden] { display: block !important; opacity: 0; pointer-events: none; } .dek-siap .isi__muat > [hidden] { display: grid !important; opacity: 0; pointer-events: none; } .dek-siap .isi__muat > * { align-content: start; } }
 .harga__catat { margin-top: 1.1rem; max-width: 44rem; color: var(--kabut); }
 .harga__cara ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem clamp(1.2rem, 2.6vw, 2.6rem); list-style: none; counter-reset: langkah; } .harga__cara li { counter-increment: langkah; padding-top: 1.1rem; border-top: 1px solid rgb(233 180 76 / 0.4); } .harga__cara li::before { content: counter(langkah); display: block; font: 330 2.7rem/1 var(--font-judul); color: #e9b44c; } .harga__cara b { display: block; margin-top: 0.8rem; font-weight: 460; font-size: 1.2rem; line-height: 1.3; } .harga__cara span { display: block; margin-top: 0.4rem; color: #b9c3be; line-height: 1.48; } .harga__cara .harga__catat { margin-top: 2rem; }
 
@@ -196,3 +196,10 @@
 }
 /* HP: angka total tidak menabrak tombol bayar */
 @media (max-width: 480px) { .total .total__angka strong { font-size: clamp(1.1rem, 4.9vw, 1.35rem); white-space: nowrap; } .total .total__aksi { align-self: start; } .total .total__aksi .btn { min-height: 2.9rem; } .total .total__hemat { margin-top: 0.45rem; } }
+/* tulisannya mengikuti batu yang tampil, jadi lebarnya dipatok ke nama terpanjang */
+#continue-link { min-width: 14.6rem; } #continue-label { display: block; }
+@media (max-width: 480px) { #continue-link { min-width: 0; } }
+/* Panel yang tidak aktif disembunyikan dengan opacity dan inert, bukan visibility: Chrome kadang tidak menurunkan visibility
+   ke isi yang baru dianimasikan, jadi panelnya tampil tapi kosong. */
+.harga__muat > :not([hidden]), .isi__muat > :not([hidden]) { position: relative; z-index: 1; }
+.harga__muat .table-wrap { overflow: visible; } @media (max-width: 900px) { .harga__muat .table-wrap { overflow: auto hidden; } }

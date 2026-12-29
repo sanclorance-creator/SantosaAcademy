@@ -55,6 +55,13 @@ slide.at(-1).querySelector('.wadah').append(kaki)
 const RONA = { beranda: 'da', coba: 'sq', isi: 'ed', alat: 'pb', harga: 'py', tanya: 'st' }
 const utama = dek.parentElement
 let kini = -1
+// Animasi baru biasanya menunggu kartu grafis siap, dan selama menunggu tertahan di titik awalnya. Kalau kartu grafisnya
+// sibuk, isinya bisa tertahan di keadaan transparan. Dengan waktu mulai yang ditulis sendiri, tidak ada yang ditunggu.
+function gerakkan(x, bingkai, opsi) {
+  const a = x.animate(bingkai, opsi)
+  a.startTime = document.timeline.currentTime
+  return a
+}
 let sibuk = false
 
 const LUNCUR = 'cubic-bezier(.22, .8, .18, 1)' // langsung bergerak saat ditekan, lalu melambat halus
@@ -70,7 +77,7 @@ function pil(deret, aktif) {
   p.aktif = aktif
   letakkan(p, aktif)
   // Lebarnya langsung lebar akhir, yang bergerak hanya transform.
-  if (dulu && !tenang.matches && (dulu.x !== p.di.x || dulu.w !== p.di.w)) p.animate([{ transform: 'translate(' + dulu.x + 'px, ' + dulu.y + 'px) scaleX(' + dulu.w / p.di.w + ')' }, { transform: p.style.transform }], { duration: 560, easing: LUNCUR })
+  if (dulu && !tenang.matches && (dulu.x !== p.di.x || dulu.w !== p.di.w)) gerakkan(p, [{ transform: 'translate(' + dulu.x + 'px, ' + dulu.y + 'px) scaleX(' + dulu.w / p.di.w + ')' }, { transform: p.style.transform }], { duration: 560, easing: LUNCUR })
 }
 function letakkan(p, a) {
   p.di = { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth }
@@ -90,14 +97,16 @@ function tandai(i) {
   balik.toggleAttribute('data-mati', !i); balik.disabled = !i
 }
 let persiapan = 0
-const siapkan = i => { if (i >= 0 && i !== kini && !sibuk) slide[i].classList.add('is-siap') }
+// Paling banyak dua slide yang menunggu di belakang, supaya kartu grafis bawaan laptop tidak kewalahan.
+const siagakan = L => slide.forEach((s, n) => s.classList.toggle('is-siap', n !== kini && L.includes(n)))
+const siapkan = i => { if (i >= 0 && i !== kini && !sibuk) siagakan([i, kini + 1]) }
 function pasang(i) {
   kini = i
   slide.forEach((s, n) => { s.classList.toggle('is-kini', n === i); s.inert = n !== i })
   // Sebelahnya disiapkan setelah slide ini tenang, bukan bersamaan dengan kedatangannya.
   clearTimeout(persiapan)
-  persiapan = setTimeout(() => slide.forEach((s, n) => s.classList.toggle('is-siap', Math.abs(n - i) === 1)), tenang.matches ? 0 : 250)
-  tandai(i)
+  persiapan = setTimeout(() => siagakan([i - 1, i + 1]), tenang.matches ? 0 : 250)
+  tandai(i); pulihkan(slide[i])
   document.dispatchEvent(new CustomEvent('coba-bdh:slide', { detail: slide[i].id }))
 }
 // Tempat batu di satu slide. Di slide Harga, batunya kembali ke deretan yang bisa dipilih.
@@ -106,18 +115,27 @@ function singgah(s) {
     : s.id === 'isi' ? s.querySelector('.isi:not([hidden]) .cincin img') : s.querySelector('[data-singgah] img:last-of-type')
   // dihitung terhadap slidenya sendiri, karena slide tujuan masih menunggu di luar layar
   const k = g?.getBoundingClientRect(), u = s.getBoundingClientRect()
+  // yang sedang tersembunyi di tab lain tidak dihitung, supaya batunya tidak terbang ke tempat kosong
+  if (g?.closest('[hidden]')) return null
   return k?.width && k.bottom > u.top + 20 && k.top < u.bottom - 20 ? { g, x: k.left - u.left, y: k.top - u.top, s: k.width } : null
 }
 const LAMA_GESER = 860
+let antre = null, menuju = -1, gerak = []
 async function buka(i, e, catat = true) {
-  if (i < 0 || i >= slide.length || i === kini || sibuk) return
+  if (i < 0 || i >= slide.length) return
+  // Ditekan saat masih bergeser: geserannya dipercepat, lalu langsung menuju yang terakhir ditekan.
+  if (sibuk) { antre = i === menuju ? null : { i, catat }; if (antre) for (const x of gerak) if (x.playState === 'running') x.playbackRate = 3; return }
+  if (i === kini) return
   if (catat) try { history.pushState(null, '', i ? '#' + slide[i].id : location.pathname + location.search) } catch { /* halaman di dalam bingkai yang melarangnya */ }
   if (tenang.matches || !catat) { slide[i].scrollTop = 0; return pasang(i) }
-  sibuk = true
+  sibuk = true; menuju = i
+  for (const g of [...GERAK.values()]) { clearTimeout(g.pewaktu); g.bersih() }
   const dari = slide[kini], ke = slide[i], arah = i > kini ? 1 : -1, waktu = { duration: LAMA_GESER, easing: LUNCUR, fill: 'both' }
   // Semua yang mengubah susunan halaman dikerjakan di depan, sebelum ada yang bergerak.
   ke.classList.add('is-siap'); ke.scrollTop = 0
-  const A = singgah(dari), B = singgah(ke), G = [] // semua animasinya
+  pulihkan(ke)
+  const dekat = Math.abs(i - kini) === 1, A = dekat && singgah(dari), B = dekat && singgah(ke), G = gerak = [] // semua animasinya
+  // batunya hanya menggelinding ke slide sebelahnya. Kalau melompat jauh lewat menu, slidenya saja yang bergeser
   let terbang
   if (A && B) {
     const alas = Math.max(A.s, B.s)
@@ -129,23 +147,25 @@ async function buka(i, e, catat = true) {
     if (ke.id === 'harga') B.g.dataset.tuju = ''
     if (dari.id === 'harga') A.g.dataset.tuju = ''
     const letak = (x, y, s) => 'translate3d(' + x + 'px, ' + y + 'px, 0) scale(' + s / alas + ')'
-    G.push(terbang.animate([{ transform: letak(A.x, A.y, A.s) }, { transform: letak(B.x, B.y, B.s) }], waktu))
+    G.push(gerakkan(terbang, [{ transform: letak(A.x, A.y, A.s) }, { transform: letak(B.x, B.y, B.s) }], waktu))
     const guling = [{ transform: 'rotate(0deg)' }, { transform: 'rotate(' + 360 * arah + 'deg)' }]
-    G.push(a.animate(guling, waktu), b.animate(guling, waktu))
+    G.push(gerakkan(a, guling, waktu), gerakkan(b, guling, waktu))
     // batunya berganti saat putarannya paling cepat, jadi pergantiannya tidak terlihat
-    G.push(a.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, delay: 120, fill: 'both' }), b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110, delay: 100, fill: 'both' }))
+    G.push(gerakkan(a, [{ opacity: 1 }, { opacity: 0 }], { duration: 130, delay: 120, fill: 'both' }), gerakkan(b, [{ opacity: 0 }, { opacity: 1 }], { duration: 110, delay: 100, fill: 'both' }))
   }
   akar.classList.add('is-terbang')
   tandai(i)
   // Jaraknya pendek dan keduanya saling melebur, jadi tiap bingkai hanya berpindah sedikit.
-  G.push(dari.animate([{ transform: 'none' }, { transform: 'translate3d(' + -24 * arah + '%, 0, 0)' }], waktu), dari.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'both' }))
-  G.push(ke.animate([{ transform: 'translate3d(' + 36 * arah + '%, 0, 0)' }, { transform: 'none' }], waktu), ke.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, delay: 90, easing: 'ease-out', fill: 'both' }))
-  try { await Promise.all(G.map(x => x.finished)) } catch { /* dibatalkan lewat tombol kembali */ } finally {
+  G.push(gerakkan(dari, [{ transform: 'none' }, { transform: 'translate3d(' + -24 * arah + '%, 0, 0)' }], waktu), gerakkan(dari, [{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'both' }))
+  G.push(gerakkan(ke, [{ transform: 'translate3d(' + 36 * arah + '%, 0, 0)' }, { transform: 'none' }], waktu), gerakkan(ke, [{ opacity: 0 }, { opacity: 1 }], { duration: 340, delay: 90, easing: 'ease-out', fill: 'both' }))
+  const batas = new Promise(r => setTimeout(r, LAMA_GESER + 500)) // tidak pernah menunggu animasi yang macet
+  try { await Promise.race([Promise.all(G.map(x => x.finished)), batas]) } catch { /* dibatalkan lewat tombol kembali */ } finally {
     akar.classList.remove('is-terbang')
     for (const x of utama.querySelectorAll('[data-tuju]')) delete x.dataset.tuju
     if (sibuk) { sibuk = false; pasang(i) }
     terbang?.remove()
     for (const x of G) x.cancel()
+    if (antre) { const a = antre; antre = null; buka(a.i, null, a.catat) }
   }
 }
 const nomor = pagar => { const n = pagar.slice(1); const i = slide.findIndex(s => s.id === (LAMA[n] ?? n)); return i < 0 ? 0 : i }
@@ -165,6 +185,7 @@ document.addEventListener('click', e => {
   buka(nomor(a.hash), e)
 })
 addEventListener('popstate', () => {
+  antre = null
   if (sibuk) { sibuk = false; for (const s of slide) for (const g of s.getAnimations()) g.cancel() }
   const i = nomor(location.hash)
   if (i === kini) pasang(i); else buka(i, null, false)
@@ -207,10 +228,25 @@ const garis = [...asah.querySelectorAll('.asah__garis i')]
 let ke = 0
 let tahap = 0
 let pewaktu = 0
+// Pengunjung baru diajak mencoba petak yang batunya sedang tampil. Yang sudah punya progres tetap melihat "Lanjut" ke petak terakhirnya.
+const coba = document.getElementById('continue-link')
+const tulisanCoba = document.getElementById('continue-label')
+function ajak() {
+  const [jalur, nama, , modul] = URUTAN[ke]
+  // selama ditunjuk atau difokus, tombolnya diam, supaya tujuannya tidak berganti tepat saat ditekan
+  if ('progres' in coba.dataset || coba.dataset.modul === modul || coba.matches(':hover, :focus-visible')) return
+  const pertama = !coba.dataset.modul
+  coba.href = modul; coba.dataset.jalur = jalur; coba.dataset.modul = modul
+  tulisanCoba.textContent = 'Coba ' + nama + ' gratis'
+  if (!pertama && !tenang.matches) gerakkan(tulisanCoba, [{ opacity: 0, translate: '0 0.5rem' }, { opacity: 1, translate: '0 0' }], { duration: 420, easing: 'cubic-bezier(.22,.8,.18,1)' })
+}
+coba.addEventListener('pointerleave', () => setTimeout(ajak))
+coba.addEventListener('blur', () => setTimeout(ajak))
 function tulisTahap() {
   asah.querySelector('[data-asah-nama]').textContent = URUTAN[ke][1]
   asah.querySelector('[data-asah-tahap]').textContent = TAHAP[tahap]
   garis.forEach((g, i) => g.classList.toggle('is-lewat', i <= tahap))
+  ajak()
 }
 async function asahLagi() {
   pewaktu = 0
@@ -221,13 +257,13 @@ async function asahLagi() {
   try { await g.decode() } catch { return jadwal() }
   if (!hidup()) return
   const dulu = wadahBatu.querySelector('img'), kilau = wadahBatu.querySelector('.asah__kilau')
-  await Promise.all([dulu.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.96 }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).finished,
-    kilau.animate([{ opacity: 0, scale: 0.6 }, { opacity: 0.85, scale: 1 }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).finished])
+  await Promise.all([gerakkan(dulu, [{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.96 }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).finished,
+    gerakkan(kilau, [{ opacity: 0, scale: 0.6 }, { opacity: 0.85, scale: 1 }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).finished])
   ke = k; tahap = t; asah.dataset.jalur = URUTAN[ke][0]
   dulu.replaceWith(g)
-  g.animate([{ opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1 }], { duration: 620, easing: 'ease-out' })
+  gerakkan(g, [{ opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1 }], { duration: 620, easing: 'ease-out' })
   for (const x of kilau.getAnimations()) x.cancel()
-  kilau.animate([{ opacity: 0.85, scale: 1 }, { opacity: 0, scale: 1.12 }], { duration: 760, easing: 'ease-out' })
+  gerakkan(kilau, [{ opacity: 0.85, scale: 1 }, { opacity: 0, scale: 1.12 }], { duration: 760, easing: 'ease-out' })
   tulisTahap(); jadwal()
 }
 const hidup = () => !document.hidden && !tenang.matches && !sibuk && slide[kini]?.id === 'beranda'
@@ -237,28 +273,41 @@ document.addEventListener('coba-bdh:slide', jadwal)
 document.addEventListener('visibilitychange', jadwal)
 
 // ---------- deretan tab: isi batu, dan bagian harga ----------
-// Bagian panel yang datang satu per satu saat tabnya berganti.
-const URUTAN_MASUK = '.pilih__kisi > li, .pilih__kaki, .total, .banding tr, .harga__cara li, .harga__catat, .isi__batu, .isi__dapat > h4, .isi__dapat li, .isi__bisa'
+// Panel lama bergeser keluar, panel baru datang dari arah tab yang ditekan, isinya menyusul sedikit berurutan.
+// Isi panel baru sudah terlihat sejak awal, dan animasinya hanya menggeser. Jadi kalau animasinya macet di komputer
+// yang berat, isinya tetap ada. Apa pun yang terjadi, semuanya dibersihkan oleh pewaktu biasa.
+const SUSULAN = '.pilih__kisi, .pilih__kaki, .total, .banding, .harga__cara li, .harga__catat, .isi__batu, .isi__dapat, .isi__bisa'
+const GERAK = new Map()
+// Pengaman: isi yang masih tertandai tersembunyi padahal wadahnya tampil dipaksa dihitung ulang.
+function pulihkan(wadah) {
+  if (getComputedStyle(wadah).visibility === 'hidden') return
+  for (const x of wadah.querySelectorAll(SUSULAN)) if (getComputedStyle(x).visibility === 'hidden') { x.style.visibility = 'visible'; void x.offsetTop; x.style.visibility = '' }
+}
+function gantiPanel(lama, baru, arah) {
+  const wadah = baru.parentElement, dulu = GERAK.get(wadah)
+  if (dulu) { clearTimeout(dulu.pewaktu); dulu.bersih() }
+  const A = []
+  if (getComputedStyle(lama).display !== 'none') A.push(gerakkan(lama, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate3d(' + -90 * arah + 'px, 0, 0)' }], { duration: 200, easing: 'cubic-bezier(.4, 0, .8, .6)' }))
+  A.push(gerakkan(baru, [{ opacity: 0.25 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }))
+  const urut = [...baru.querySelectorAll(SUSULAN)]
+  if (arah < 0) urut.reverse()
+  urut.forEach((x, n) => A.push(gerakkan(x, [{ transform: 'translate3d(' + (90 + 46 * n) * arah + 'px, 0, 0)' }, { transform: 'none' }], { duration: 560 + 50 * n, easing: LUNCUR })))
+  const bersih = () => { for (const a of A) a.cancel(); GERAK.delete(wadah); pulihkan(baru) }
+  GERAK.set(wadah, { bersih, pewaktu: setTimeout(bersih, 900) })
+}
 function tab(deret, saatPilih) {
   const T = [...deret.querySelectorAll('[role=tab]')]
+  const isi = x => document.getElementById(x.getAttribute('aria-controls'))
   const pilih = (t, fokus) => {
     const lama = T.find(x => x.getAttribute('aria-selected') === 'true'), arah = Math.sign(T.indexOf(t) - T.indexOf(lama))
-    const isi = x => document.getElementById(x.getAttribute('aria-controls'))
-    for (const x of T) { const ya = x === t; x.setAttribute('aria-selected', ya); x.tabIndex = ya ? 0 : -1; isi(x).hidden = !ya }
+    for (const x of T) { const ya = x === t; x.setAttribute('aria-selected', ya); x.tabIndex = ya ? 0 : -1; isi(x).hidden = isi(x).inert = !ya }
     if (deret.offsetWidth) pil(deret, t)
-    if (arah && lama !== t && !tenang.matches && akar.classList.contains('dek-siap')) {
-      for (const x of [isi(lama), isi(t)]) for (const g of x.getAnimations({ subtree: true })) if (g.id === 'tab') g.cancel()
-      const jalan = (x, bingkai, opsi) => { x.animate(bingkai, { fill: 'backwards', easing: LUNCUR, ...opsi }).id = 'tab' }
-      // Panel lama bergeser keluar, lalu isi panel baru datang berurutan dari arah tab yang ditekan.
-      if (getComputedStyle(isi(lama)).display !== 'none') jalan(isi(lama), [{ visibility: 'visible', opacity: 1, transform: 'none' }, { visibility: 'visible', opacity: 0, transform: 'translate3d(' + -110 * arah + 'px, 0, 0)' }], { duration: 300, easing: 'cubic-bezier(.4, 0, .7, .5)' })
-      const urut = [...isi(t).querySelectorAll(URUTAN_MASUK)]
-      if (arah < 0) urut.reverse()
-      urut.forEach((x, n) => jalan(x, [{ opacity: 0, transform: 'translate3d(' + 130 * arah + 'px, 0, 0)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: 130 + n * Math.min(34, 330 / urut.length) }))
-    }
+    if (arah && lama !== t && !tenang.matches && akar.classList.contains('dek-siap')) gantiPanel(isi(lama), isi(t), arah)
     if (fokus) t.focus()
     if (deret.scrollWidth > deret.clientWidth) deret.scrollTo({ left: t.offsetLeft - deret.clientWidth / 2 + t.offsetWidth / 2, behavior: tenang.matches ? 'auto' : 'smooth' })
     saatPilih?.(t)
   }
+  for (const x of T) if (x.getAttribute('aria-selected') !== 'true') isi(x).inert = true
   document.addEventListener('coba-bdh:slide', () => { const t = T.find(x => x.getAttribute('aria-selected') === 'true'); if (t && deret.offsetWidth) pil(deret, t) })
   for (const t of T) t.onclick = () => pilih(t)
   deret.addEventListener('keydown', e => {
