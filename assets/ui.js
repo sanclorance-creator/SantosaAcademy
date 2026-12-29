@@ -584,7 +584,7 @@ function initCodeCopy() {
 function initTekanLama() {
   let sentuh = false;
   document.addEventListener('pointerdown', e => { sentuh = e.pointerType !== 'mouse'; }, { passive: true, capture: true });
-  const halaman = a => a && a.origin === location.origin && !a.hasAttribute('download') && /(\/|\.html)$/.test(a.pathname);
+  const halaman = a => a && a.origin === location.origin && !a.hasAttribute('download') && /\/[\w-]*(\.html)?$/.test(a.pathname);
   document.addEventListener('contextmenu', e => {
     const di = e.target.closest?.bind(e.target);
     if (di && (di('img') || (sentuh && (di('.batu') || halaman(di('a[href]')))))) e.preventDefault();

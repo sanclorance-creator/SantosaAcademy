@@ -263,7 +263,7 @@ function init(section) {
       if (!exam && correct < total) actions.append(button('retry-wrong', 'Ulangi yang salah',
         () => start(answers.filter(a => !a.correct).map(a => a.q)), 'ghost'))
       const link = node('a', 'btn btn--ghost', level ? 'Buka praktiknya' : 'Lihat progres')
-      link.href = level ? PRAKTIK[id] : 'progres.html'
+      link.href = level ? PRAKTIK[id] : 'progres'
       actions.append(link)
       box.append(actions, node('h3', 'quiz__review-title', 'Pembahasan'), review)
       mount.replaceChildren(box)
@@ -276,7 +276,7 @@ function init(section) {
 
 const modulLevel = (jalur, level) => PAGES.filter(p => p.jalur === jalur && p.level === Number(level)).map(p => QUIZZES.find(q => q.slug === p.slug).id)
 
-// ujian.html?level=sq-l2 membuka ujian naik level, tanpa parameter membuka ujian akhir.
+// ujian?level=sq-l2 membuka ujian naik level, tanpa parameter membuka ujian akhir.
 // Yang terbuka hanya ujian level dari batu yang dimiliki. Ujian akhir memakai semua petak, jadi butuh sepuluh batu.
 const cocok = /^([a-z]{2})-l([1-4])$/.exec(new URLSearchParams(location.search).get('level') ?? '')
 const pilihan = UJIAN.includes(cocok?.[0]) ? cocok : null

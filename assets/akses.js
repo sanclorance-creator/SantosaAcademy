@@ -11,14 +11,16 @@ export const BUKA = SEMUA ? BUKA_SITUS : Object.fromEntries(Object.entries(BUKA_
 export const TERKUNCI = SEMUA ? TERKUNCI_SITUS : PAGES.filter(p => p.jalur && !punya(p.jalur)).map(p => p.slug)
 // Batu yang dibutuhkan satu alamat, sejalan dengan butuh() di functions/_middleware.js. '' berarti terbuka untuk semua pembeli.
 const RUMAH = Object.fromEntries(Object.entries(JALUR).map(([j, v]) => [v.rumah, j]))
+const DATA = { 'latihan-penjualan.xlsx': 'da|ed', 'latihan-hr-lanjutan.xlsx': 'hr', 'toko-online-mentah.zip': 'da|py|pb|ed' }
 export function batuUntuk(alamat) {
-  const [f, ekor = ''] = alamat.replace(/^\.?\//, '').split(/[?#](.*)/s)
-  const x = /^praktik-([a-z-]+)-\d\.html$/.exec(f) ?? /^lembar-kerja\/lk-([a-z]{2}-\d\d)-/.exec(f) ?? /^latihan\/(python|proyek-sdm)/.exec(f)
+  const [f, ekor = ''] = alamat.replace(/^\.?\//, '').replace(/\.html(?=$|[?#])/, '').split(/[?#](.*)/s)
+  const x = /^praktik-([a-z-]+)-\d$/.exec(f) ?? /^lembar-kerja\/lk-([a-z]{2}-\d\d)-/.exec(f) ?? /^latihan\/(python|proyek-sdm)/.exec(f)
+  if (f.startsWith('latihan/') && DATA[f.slice(8)]) return DATA[f.slice(8)]
   if (f.startsWith('proyek-')) return 'semua'
   if (f.startsWith('praktik-')) return RUMAH[x?.[1]] ?? ''
   if (f.startsWith('lembar-kerja/')) return PAGES.find(p => x && p.slug.startsWith(x[1] + '-'))?.jalur ?? ''
   if (x) return f.includes('statistik') ? 'st' : 'py'
-  if (f === 'ujian.html') return JALUR[/^level=([a-z]{2})-l\d/.exec(ekor)?.[1]] ? ekor.slice(6, 8) : ''
-  return PAGES.find(p => p.slug + '.html' === f)?.jalur ?? ''
+  if (f === 'ujian') return JALUR[/^level=([a-z]{2})-l\d/.exec(ekor)?.[1]] ? ekor.slice(6, 8) : ''
+  return PAGES.find(p => p.slug === f)?.jalur ?? ''
 }
-export const tertutup = alamat => { const b = batuUntuk(alamat); return b === 'semua' ? !SEMUA : !!b && !punya(b) }
+export const tertutup = alamat => { const b = batuUntuk(alamat); return b === 'semua' ? !SEMUA : !!b && !b.split('|').some(punya) }

@@ -35,8 +35,10 @@ function gantiBatu(h) {
     const j = h.jalur[b.dataset.batuUntuk]
     const [siang, senter] = b.querySelectorAll('img')
     for (const [img, akhiran] of [[siang, ''], [senter, '-senter']]) {
-      const url = gambarBatu(j.jalur, j.tahap, akhiran)
-      if (img && img.getAttribute('src') !== url) img.src = url
+      if (!img) continue
+      // gambar kecil di laci tetap memakai versi kecilnya
+      const url = gambarBatu(j.jalur, j.tahap, akhiran || (img.width <= 240 && /-k\.webp/.test(img.getAttribute('src')) ? '-k' : ''))
+      if (img.getAttribute('src') !== url) img.src = url
     }
     b.style.setProperty('--tembus', j.maju)
   }
@@ -66,7 +68,7 @@ function beranda(state, h) {
     lanjut.title = tuju.teks
     byId('continue-label').textContent = 'Lanjut ' + tuju.nama
   } else if (!lain) {
-    lanjut.href = DEMO ? '#lengkap' : SEMUA ? 'proyek.html' : 'progres.html'
+    lanjut.href = DEMO ? '#harga' : SEMUA ? 'proyek' : 'progres'
     byId('continue-label').textContent = DEMO ? 'Lihat harga' : SEMUA ? 'Kerjakan proyek' : 'Lihat rapor'
   }
   const lengkap = byId('empat-lengkap')
@@ -95,7 +97,7 @@ function kotak(k, j) {
   bisa.parentElement.classList.toggle('kosong', !j.bisa.length)
   if (j.bisa.length) {
     bisa.replaceChildren(daftar(j.bisa.slice(-6).reverse()))
-    if (j.bisa.length > 6) bisa.append(tautan('Lihat semua di Progres', 'progres.html#rapor-' + j.jalur, 'posisi__semua'))
+    if (j.bisa.length > 6) bisa.append(tautan('Lihat semua di Progres', 'progres#rapor-' + j.jalur, 'posisi__semua'))
   } else bisa.replaceChildren(el('p', 'posisi__ket', 'Belum ada. Kemampuan pertamamu muncul di sini setelah satu modul selesai dibaca dan kuisnya lulus.'))
   const t = isi('tombol')
   isi('judul-lanjut').textContent = j.tamat ? 'Selesai' : j.target ? 'Supaya naik ke ' + j.target : 'Supaya jadi cincin'
@@ -104,7 +106,7 @@ function kotak(k, j) {
     isi('lanjut').textContent = j.berikut.teks + (j.berikut.dikunci ? bawaProgres : ' Setelah itu ' + (sisa > 1 ? 'tinggal ' + (sisa - 1) + ' langkah lagi di level ini.' : 'level ini lulus.'))
     t.textContent = j.berikut.tombol
     t.href = j.berikut.url
-  } else { isi('lanjut').textContent = 'Tidak ada lagi yang harus dikerjakan di sini. Ulangi kuisnya kapan saja supaya tidak lupa.'; t.textContent = 'Lihat rapor'; t.href = 'progres.html#rapor-' + j.jalur }
+  } else { isi('lanjut').textContent = 'Tidak ada lagi yang harus dikerjakan di sini. Ulangi kuisnya kapan saja supaya tidak lupa.'; t.textContent = 'Lihat rapor'; t.href = 'progres#rapor-' + j.jalur }
   const p = titikKurva(j.maju)
   const kurva = k.querySelector('.kurva')
   kurva.style.setProperty('--sampai', j.maju * 100 + '%')
@@ -217,7 +219,7 @@ function rapor(state, h) {
     const img = el('img')
     img.src = gambarBatu(j.jalur, 0, '-k')
     img.alt = ''
-    li.append(img, tautan(JALUR[j.jalur].nama, JALUR[j.jalur].rumah + '.html'), el('span', '', punya(j.jalur) ? j.total + ' langkah' : 'Belum kamu punya'))
+    li.append(img, tautan(JALUR[j.jalur].nama, JALUR[j.jalur].rumah), el('span', '', punya(j.jalur) ? j.total + ' langkah' : 'Belum kamu punya'))
     sisa_.append(li)
   }
   byId('rapor-belum').hidden = !belum.length
@@ -275,10 +277,10 @@ function perbarui(state) {
   for (const x of semua('[data-peta-lanjut]')) {
     const tahap = PETA[x.dataset.petaLanjut].map(id => [h.jalur[id.slice(0, 2)], h.jalur[id.slice(0, 2)].levels[id.at(-1) - 1]])
     const kini = tahap.find(([, lv]) => !lv.lulus && lv.modul.some(m => !m.tutup && !m.kuasai)) ?? tahap.find(([, lv]) => !lv.lulus)
-    if (!kini) { x.textContent = 'Kerjakan proyek'; x.href = 'proyek.html'; continue }
+    if (!kini) { x.textContent = 'Kerjakan proyek'; x.href = 'proyek'; continue }
     const m = kini[1].modul.find(m => !m.tutup && !m.kuasai)
     x.textContent = (tahap.some(([, lv]) => lv.langkah) ? 'Lanjut ' : 'Mulai dari ') + JALUR[kini[0].jalur].nama
-    x.href = m ? m.slug + '.html' : JALUR[kini[0].jalur].rumah + '.html'
+    x.href = m ? m.slug : JALUR[kini[0].jalur].rumah
   }
   for (const x of semua('.side-nav__link[data-slug]')) {
     const p = PAGES.find(q => q.slug === x.dataset.slug)
@@ -356,7 +358,7 @@ function kabar(j) {
   img.alt = ''
   const isi = el('div')
   const s = el('span', '', j.berikut ? 'Berikutnya: ' + j.berikut.teks + ' ' : 'Semua langkah selesai. ')
-  if (j.berikut && !j.berikut.url.startsWith(slug + '.html')) s.append(tautan(j.berikut.tombol, j.berikut.url))
+  if (j.berikut && j.berikut.url.split(/[?#]/)[0] !== slug) s.append(tautan(j.berikut.tombol, j.berikut.url))
   isi.append(el('b', '', JALUR[j.jalur].nama_batu + ' makin jernih, ' + j.langkah + ' dari ' + j.total), s)
   k.append(img, isi)
   pasangKabar(k, 7000)
@@ -382,7 +384,7 @@ byId('lihat-tamat')?.addEventListener('click', bukaTamat)
 if (!DEMO && slug === 'home' && new URLSearchParams(location.search).has('tamat') && !document.prerendering) bukaTamat()
 // Tautan lama ke kotak di beranda
 const lama = slug === 'home' && { '#kotak-da': 'excel', '#kotak-sq': 'sql', '#kotak-py': 'python', '#kotak-hr': 'hr' }[location.hash]
-if (lama && !document.prerendering) location.replace(lama + '.html')
+if (lama && !document.prerendering) location.replace(lama)
 
 function pesan(teks, ok = true, x = byId('sync-msg')) {
   x.classList.toggle('is-ok', ok)
@@ -458,14 +460,14 @@ if (!DEMO && !SEMUA) {
     }
     for (const [i, u] of semua('.modul--ujian', k).entries()) {
       const aksi = el('p', 'ujian__aksi')
-      aksi.append(tautan('Lihat harganya', JUALAN + 'index.html?batu=' + k.dataset.jalur + '#lengkap', 'btn btn--primary btn--sm'))
+      aksi.append(tautan('Lihat harganya', (JUALAN || './') + '?batu=' + k.dataset.jalur + '#harga', 'btn btn--primary btn--sm'))
       u.replaceChildren(el('h3', '', level[i] + ' terbuka dengan batu ' + nama), el('p', '', 'Modulnya, kuisnya, ujian teori, dan ujian praktiknya. Satu batu membuka semua level ' + nama + '.'), aksi)
     }
   }
   for (const a of semua('main a[href]').filter(a => tertutup(a.getAttribute('href')))) {
     const kartu = a.closest('.wb-card__actions')
     if (kartu) {
-      const s = el('span', 'terkunci', 'Terbuka dengan batu ' + JALUR[batuUntuk(a.getAttribute('href'))].nama)
+      const s = el('span', 'terkunci', 'Terbuka dengan batu ' + JALUR[batuUntuk(a.getAttribute('href')).split('|')[0]].nama)
       s.append(...gembok())
       kartu.replaceChildren(s)
     }

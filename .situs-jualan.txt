@@ -13,16 +13,6 @@ assets/bank-sq.json
 assets/bank-st.json
 assets/batu.css
 assets/batu.js
-assets/batu/ayun-bacan.webp
-assets/batu/ayun-belimbing.webp
-assets/batu/ayun-es.webp
-assets/batu/ayun-kalimaya.webp
-assets/batu/ayun-kecubung.webp
-assets/batu/ayun-pancawarna.webp
-assets/batu/ayun-raflesia.webp
-assets/batu/ayun-solar.webp
-assets/batu/ayun-spiritus.webp
-assets/batu/ayun-wonogiri.webp
 assets/batu/bacan-0-k.webp
 assets/batu/bacan-0-senter.webp
 assets/batu/bacan-0.webp
@@ -113,6 +103,16 @@ assets/batu/pancawarna-3.webp
 assets/batu/pancawarna-4-k.webp
 assets/batu/pancawarna-4-senter.webp
 assets/batu/pancawarna-4.webp
+assets/batu/putar-bacan.webp
+assets/batu/putar-belimbing.webp
+assets/batu/putar-es.webp
+assets/batu/putar-kalimaya.webp
+assets/batu/putar-kecubung.webp
+assets/batu/putar-pancawarna.webp
+assets/batu/putar-raflesia.webp
+assets/batu/putar-solar.webp
+assets/batu/putar-spiritus.webp
+assets/batu/putar-wonogiri.webp
 assets/batu/raflesia-0-k.webp
 assets/batu/raflesia-0-senter.webp
 assets/batu/raflesia-0.webp
@@ -194,6 +194,7 @@ assets/periksa.js
 assets/pindah.js
 assets/praktik.js
 assets/progress-core.js
+assets/qris.png
 assets/quiz-core.js
 assets/quiz.js
 assets/sql/LICENSE-sql.js.txt
@@ -202,6 +203,7 @@ assets/sql/sql-wasm.js
 assets/sql/sql-wasm.wasm
 assets/store.js
 assets/ui.js
+assets/urat.js
 bantuan.html
 da-01-apa-itu-data-analyst.html
 da-02-excel-fondasi.html
@@ -216,7 +218,6 @@ hr.html
 index.html
 keuangan.html
 ku-01-membaca-laba-rugi.html
-kunci-jawaban.html
 latihan/api/karyawan-1.json
 latihan/api/karyawan-2.json
 latihan/api/karyawan-3.json

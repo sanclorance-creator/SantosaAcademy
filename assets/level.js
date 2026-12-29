@@ -5,7 +5,7 @@ import { BUKA, TERKUNCI } from './akses.js'
 const kuisDari = new Map(QUIZZES.map(q => [q.slug, q.id]))
 const tutup = new Set(TERKUNCI)
 // Yang belum dibeli: di situs jualan halamannya tidak dibuat, di situs lengkap ditahan gerbang. Langkah berikutnya menuju harganya.
-const dikunci = (teks, jalur) => ({ dikunci: true, teks: teks + ' terbuka dengan batu ' + JALUR[jalur].nama + '.', tombol: 'Lihat harganya', url: JUALAN + 'index.html?batu=' + jalur + '#lengkap' })
+const dikunci = (teks, jalur) => ({ dikunci: true, teks: teks + ' terbuka dengan batu ' + JALUR[jalur].nama + '.', tombol: 'Lihat harganya', url: (JUALAN || './') + '?batu=' + jalur + '#harga' })
 
 export function hitungJalur(state, jalur) {
   const levels = JALUR[jalur].level.map((nama, i) => {
@@ -57,18 +57,18 @@ const modulTerbuka = level => level.modul.some(m => !m.tutup) || level.id.slice(
 function langkahBerikut(level, terbuka, jalur) {
   for (const m of level.modul) {
     if (m.tutup) return dikunci(terbuka ? m.title : (modulTerbuka(level) ? 'Sisa petak ' : 'Petak ') + JALUR[jalur].nama, jalur)
-    if (!m.baca) return { teks: 'Baca ' + m.title + '.', tombol: 'Buka modulnya', url: m.slug + '.html' }
+    if (!m.baca) return { teks: 'Baca ' + m.title + '.', tombol: 'Buka modulnya', url: m.slug }
     if (!m.kuis) return {
       teks: m.skor == null ? 'Kerjakan kuis ' + m.title + ', minimal ' + AMBANG.kuis + ' dari 10.'
         : 'Ulangi kuis ' + m.title + '. Nilaimu ' + m.skor + ', perlu ' + AMBANG.kuis + '.',
-      tombol: 'Kerjakan kuis', url: m.slug + '.html#kuis'
+      tombol: 'Kerjakan kuis', url: m.slug + '#kuis'
     }
   }
   if (!terbuka) return dikunci('Ujian ' + level.nama, jalur)
   if (!level.ujianLulus) return {
     teks: level.ujian == null ? 'Semua modulnya sudah kamu kuasai. Kerjakan ujian teori ' + level.nama + '.'
       : 'Ulangi ujian teori ' + level.nama + '. Nilaimu ' + level.ujian + ', perlu ' + AMBANG.ujian + '.',
-    tombol: 'Kerjakan teori', url: 'ujian.html?level=' + level.id
+    tombol: 'Kerjakan teori', url: 'ujian?level=' + level.id
   }
   return {
     teks: level.praktik == null ? 'Tinggal ujian praktik ' + level.nama + '.'

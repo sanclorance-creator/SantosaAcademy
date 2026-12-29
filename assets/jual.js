@@ -1,4 +1,6 @@
-// Halaman penawaran: hasil query diberi batang, dan kesimpulannya muncul setelah soal percobaannya benar.
+// Beranda situs jualan: enam slide, batu yang diasah, soal percobaan, isi batu, harga, dan pembayaran.
+
+// ---------- soal percobaan ----------
 const hasil = document.querySelector('.coba__lab .lab__hasil')
 const benar = document.getElementById('coba-benar')
 
@@ -30,41 +32,449 @@ function batang() {
 new MutationObserver(batang).observe(hasil, { childList: true })
 batang()
 
-document.addEventListener('coba-bdh:cek', e => { if (e.detail.benar) benar.hidden = false })
+document.addEventListener('coba-bdh:cek', e => { if (e.detail.benar && benar.hidden) { benar.hidden = false; benar.scrollIntoView({ block: 'nearest', behavior: tenang.matches ? 'auto' : 'smooth' }) } })
 
-// Pemilih batu: totalnya mengikuti daftar harga, dan pesan WhatsApp-nya sudah tertulis.
+// ---------- slide ----------
+const akar = document.documentElement
+const tenang = matchMedia('(prefers-reduced-motion: reduce)')
+const dek = document.querySelector('[data-dek]')
+const slide = [...dek.querySelectorAll('.slide')]
+const kendali = document.getElementById('kendali')
+const maju = kendali.querySelector('[data-maju]')
+const balik = kendali.querySelector('[data-balik]')
+const titik = slide.map((s, i) => {
+  const b = document.createElement('button')
+  b.type = 'button'; b.append(document.createElement('i')); b.setAttribute('aria-label', s.dataset.nama + ', slide ' + (i + 1) + ' dari ' + slide.length)
+  b.onclick = e => buka(i, e)
+  const li = document.createElement('li'); li.append(b); kendali.querySelector('ol').append(li)
+  return b
+})
+const LAMA = { lengkap: 'harga', manfaat: 'isi' } // alamat bagian di versi halaman yang lama
+const kaki = document.querySelector('.app-footer')
+slide.at(-1).querySelector('.wadah').append(kaki)
+const RONA = { beranda: 'da', coba: 'sq', isi: 'ed', alat: 'pb', harga: 'py', tanya: 'st' }
+const utama = dek.parentElement
+let kini = -1
+let sibuk = false
+
+const LUNCUR = 'cubic-bezier(.22, .8, .18, 1)' // langsung bergerak saat ditekan, lalu melambat halus
+// Satu tanda yang bergeser di belakang pilihan yang aktif, untuk bilah atas dan semua deretan tab.
+const PIL = new Map()
+function pil(deret, aktif) {
+  let p = PIL.get(deret)
+  if (!p) {
+    p = document.createElement('i'); p.className = 'pil'; p.setAttribute('aria-hidden', 'true'); deret.prepend(p); PIL.set(deret, p)
+    new ResizeObserver(() => { if (p.aktif) letakkan(p, p.aktif) }).observe(deret)
+  }
+  const dulu = p.aktif && p.offsetWidth ? { ...p.di } : null
+  p.aktif = aktif
+  letakkan(p, aktif)
+  // Lebarnya langsung lebar akhir, yang bergerak hanya transform.
+  if (dulu && !tenang.matches && (dulu.x !== p.di.x || dulu.w !== p.di.w)) p.animate([{ transform: 'translate(' + dulu.x + 'px, ' + dulu.y + 'px) scaleX(' + dulu.w / p.di.w + ')' }, { transform: p.style.transform }], { duration: 560, easing: LUNCUR })
+}
+function letakkan(p, a) {
+  p.di = { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth }
+  p.style.width = p.di.w + 'px'; p.style.height = a.offsetHeight + 'px'; p.style.transform = 'translate(' + p.di.x + 'px, ' + p.di.y + 'px)'
+}
+const menu = document.querySelector('.menu')
+
+// Bilah atas, titik, dan tombolnya berganti bersamaan dengan geserannya, tidak menunggu slidenya sampai.
+function tandai(i) {
+  document.querySelector('.topbar').dataset.jalur = RONA[slide[i].id]
+  titik.forEach((b, n) => n === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'))
+  for (const a of menu.querySelectorAll('[data-slide]')) { const ya = a.dataset.slide === (slide[i].id === 'coba' ? 'beranda' : slide[i].id); // coba soal tidak punya tempat sendiri di bilah atas
+    a.classList.toggle('is-active', ya); ya ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); if (ya) pil(menu, a) }
+  const lanjut = slide[i + 1]
+  maju.querySelector('span').textContent = lanjut ? lanjut.dataset.tombol ?? lanjut.dataset.nama : ''
+  maju.toggleAttribute('data-mati', !lanjut); maju.disabled = !lanjut
+  balik.toggleAttribute('data-mati', !i); balik.disabled = !i
+}
+let persiapan = 0
+const siapkan = i => { if (i >= 0 && i !== kini && !sibuk) slide[i].classList.add('is-siap') }
+function pasang(i) {
+  kini = i
+  slide.forEach((s, n) => { s.classList.toggle('is-kini', n === i); s.inert = n !== i })
+  // Sebelahnya disiapkan setelah slide ini tenang, bukan bersamaan dengan kedatangannya.
+  clearTimeout(persiapan)
+  persiapan = setTimeout(() => slide.forEach((s, n) => s.classList.toggle('is-siap', Math.abs(n - i) === 1)), tenang.matches ? 0 : 250)
+  tandai(i)
+  document.dispatchEvent(new CustomEvent('coba-bdh:slide', { detail: slide[i].id }))
+}
+// Tempat batu di satu slide. Di slide Harga, batunya kembali ke deretan yang bisa dipilih.
+function singgah(s) {
+  const g = s.id === 'harga' ? s.querySelector('.pilih__batu:has(:checked) img') ?? s.querySelector('.pilih__batu img')
+    : s.id === 'isi' ? s.querySelector('.isi:not([hidden]) .cincin img') : s.querySelector('[data-singgah] img:last-of-type')
+  // dihitung terhadap slidenya sendiri, karena slide tujuan masih menunggu di luar layar
+  const k = g?.getBoundingClientRect(), u = s.getBoundingClientRect()
+  return k?.width && k.bottom > u.top + 20 && k.top < u.bottom - 20 ? { g, x: k.left - u.left, y: k.top - u.top, s: k.width } : null
+}
+const LAMA_GESER = 860
+async function buka(i, e, catat = true) {
+  if (i < 0 || i >= slide.length || i === kini || sibuk) return
+  if (catat) try { history.pushState(null, '', i ? '#' + slide[i].id : location.pathname + location.search) } catch { /* halaman di dalam bingkai yang melarangnya */ }
+  if (tenang.matches || !catat) { slide[i].scrollTop = 0; return pasang(i) }
+  sibuk = true
+  const dari = slide[kini], ke = slide[i], arah = i > kini ? 1 : -1, waktu = { duration: LAMA_GESER, easing: LUNCUR, fill: 'both' }
+  // Semua yang mengubah susunan halaman dikerjakan di depan, sebelum ada yang bergerak.
+  ke.classList.add('is-siap'); ke.scrollTop = 0
+  const A = singgah(dari), B = singgah(ke), G = [] // semua animasinya
+  let terbang
+  if (A && B) {
+    const alas = Math.max(A.s, B.s)
+    terbang = document.createElement('div'); terbang.className = 'jalan-batu'; terbang.setAttribute('aria-hidden', 'true'); terbang.style.width = terbang.style.height = alas + 'px'
+    const a = A.g.cloneNode(), b = B.g.cloneNode()
+    for (const g of [a, b]) { g.removeAttribute('style'); g.className = ''; g.loading = 'eager'; g.decoding = 'sync' }
+    b.style.opacity = 0
+    terbang.append(a, b); utama.append(terbang)
+    if (ke.id === 'harga') B.g.dataset.tuju = ''
+    if (dari.id === 'harga') A.g.dataset.tuju = ''
+    const letak = (x, y, s) => 'translate3d(' + x + 'px, ' + y + 'px, 0) scale(' + s / alas + ')'
+    G.push(terbang.animate([{ transform: letak(A.x, A.y, A.s) }, { transform: letak(B.x, B.y, B.s) }], waktu))
+    const guling = [{ transform: 'rotate(0deg)' }, { transform: 'rotate(' + 360 * arah + 'deg)' }]
+    G.push(a.animate(guling, waktu), b.animate(guling, waktu))
+    // batunya berganti saat putarannya paling cepat, jadi pergantiannya tidak terlihat
+    G.push(a.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, delay: 120, fill: 'both' }), b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110, delay: 100, fill: 'both' }))
+  }
+  akar.classList.add('is-terbang')
+  tandai(i)
+  // Jaraknya pendek dan keduanya saling melebur, jadi tiap bingkai hanya berpindah sedikit.
+  G.push(dari.animate([{ transform: 'none' }, { transform: 'translate3d(' + -24 * arah + '%, 0, 0)' }], waktu), dari.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'both' }))
+  G.push(ke.animate([{ transform: 'translate3d(' + 36 * arah + '%, 0, 0)' }, { transform: 'none' }], waktu), ke.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, delay: 90, easing: 'ease-out', fill: 'both' }))
+  try { await Promise.all(G.map(x => x.finished)) } catch { /* dibatalkan lewat tombol kembali */ } finally {
+    akar.classList.remove('is-terbang')
+    for (const x of utama.querySelectorAll('[data-tuju]')) delete x.dataset.tuju
+    if (sibuk) { sibuk = false; pasang(i) }
+    terbang?.remove()
+    for (const x of G) x.cancel()
+  }
+}
+const nomor = pagar => { const n = pagar.slice(1); const i = slide.findIndex(s => s.id === (LAMA[n] ?? n)); return i < 0 ? 0 : i }
+for (const a of document.querySelectorAll('a[href^="#"]')) a.addEventListener('pointerenter', () => siapkan(slide.findIndex(s => '#' + s.id === a.getAttribute('href'))), { passive: true })
+titik.forEach((b, n) => b.addEventListener('pointerenter', () => siapkan(n), { passive: true }))
+maju.onclick = e => buka(kini + 1, e)
+balik.onclick = e => buka(kini - 1, e)
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a[href]')
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || a.target) return
+  const ke = a.getAttribute('href')
+  if (!ke.startsWith('#') && ke !== './' && !ke.startsWith('./#')) return
+  if (a.hash === '#main-content') return
+  e.preventDefault()
+  if (a.dataset.ambil) ambil(a.dataset.ambil)
+  akar.classList.remove('is-drawer-open')
+  buka(nomor(a.hash), e)
+})
+addEventListener('popstate', () => {
+  if (sibuk) { sibuk = false; for (const s of slide) for (const g of s.getAnimations()) g.cancel() }
+  const i = nomor(location.hash)
+  if (i === kini) pasang(i); else buka(i, null, false)
+})
+// Panah, Page Up, dan Page Down memindahkan slide, kecuali sedang mengetik atau berada di deretan tab.
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, select, [contenteditable], [role=tablist], dialog') || document.querySelector('dialog[open], .is-drawer-open')) return
+  const arah = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key]
+  if (arah) { e.preventDefault(); buka(kini + arah) }
+})
+// Roda dan usapan: isi slide digulir dulu sampai habis. Baru setelah berhenti sebentar dan digulir lagi, slidenya pindah.
+let mentok = 0
+let terakhir = 0
+let tiba = 0
+document.addEventListener('coba-bdh:slide', () => { tiba = performance.now(); mentok = 0 })
+dek.addEventListener('wheel', e => {
+  if (sibuk || e.ctrlKey || Math.abs(e.deltaY) < 4 || e.target.closest('.rak, .lab__ketik, .table-wrap') && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
+  const s = slide[kini], arah = Math.sign(e.deltaY), jeda = e.timeStamp - terakhir
+  terakhir = e.timeStamp
+  const habis = arah > 0 ? s.scrollTop + s.clientHeight >= s.scrollHeight - 2 : s.scrollTop <= 0
+  if (!habis || performance.now() - tiba < 900) { mentok = 0; return }
+  if (s.scrollHeight > s.clientHeight + 2 && !mentok && jeda < 180) return
+  mentok = Math.sign(mentok) === arah ? mentok + e.deltaY : e.deltaY
+  if (Math.abs(mentok) > 90) { mentok = 0; buka(kini + arah) }
+}, { passive: true })
+let sentuh = null
+dek.addEventListener('touchstart', e => { sentuh = e.touches.length === 1 && !e.target.closest('.rak, .lab, .table-wrap, input') ? [e.touches[0].clientX, e.touches[0].clientY] : null }, { passive: true })
+dek.addEventListener('touchend', e => {
+  if (!sentuh) return
+  const dx = e.changedTouches[0].clientX - sentuh[0], dy = e.changedTouches[0].clientY - sentuh[1]
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8) buka(kini + (dx < 0 ? 1 : -1), { clientX: e.changedTouches[0].clientX, clientY: e.changedTouches[0].clientY })
+}, { passive: true })
+
+// ---------- batu yang diasah di layar pertama ----------
+const asah = document.getElementById('asah')
+const wadahBatu = asah.querySelector('.asah__batu')
+const URUTAN = JSON.parse(asah.dataset.batu)
+const TAHAP = ['Bongkahan', 'Dipotong', 'Dibentuk', 'Digosok', 'Jadi cincin']
+const garis = [...asah.querySelectorAll('.asah__garis i')]
+let ke = 0
+let tahap = 0
+let pewaktu = 0
+function tulisTahap() {
+  asah.querySelector('[data-asah-nama]').textContent = URUTAN[ke][1]
+  asah.querySelector('[data-asah-tahap]').textContent = TAHAP[tahap]
+  garis.forEach((g, i) => g.classList.toggle('is-lewat', i <= tahap))
+}
+async function asahLagi() {
+  pewaktu = 0
+  let k = ke, t = tahap + 1
+  if (t === TAHAP.length) { t = 0; k = (ke + 1) % URUTAN.length }
+  const g = new Image(720, 720)
+  g.alt = ''; g.src = 'assets/batu/' + URUTAN[k][2] + '-' + t + '.webp'
+  try { await g.decode() } catch { return jadwal() }
+  if (!hidup()) return
+  const dulu = wadahBatu.querySelector('img'), kilau = wadahBatu.querySelector('.asah__kilau')
+  await Promise.all([dulu.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.96 }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).finished,
+    kilau.animate([{ opacity: 0, scale: 0.6 }, { opacity: 0.85, scale: 1 }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).finished])
+  ke = k; tahap = t; asah.dataset.jalur = URUTAN[ke][0]
+  dulu.replaceWith(g)
+  g.animate([{ opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1 }], { duration: 620, easing: 'ease-out' })
+  for (const x of kilau.getAnimations()) x.cancel()
+  kilau.animate([{ opacity: 0.85, scale: 1 }, { opacity: 0, scale: 1.12 }], { duration: 760, easing: 'ease-out' })
+  tulisTahap(); jadwal()
+}
+const hidup = () => !document.hidden && !tenang.matches && !sibuk && slide[kini]?.id === 'beranda'
+const jadwal = () => { clearTimeout(pewaktu); pewaktu = hidup() ? setTimeout(asahLagi, tahap === 4 ? 3000 : 1900) : 0 }
+tulisTahap()
+document.addEventListener('coba-bdh:slide', jadwal)
+document.addEventListener('visibilitychange', jadwal)
+
+// ---------- deretan tab: isi batu, dan bagian harga ----------
+// Bagian panel yang datang satu per satu saat tabnya berganti.
+const URUTAN_MASUK = '.pilih__kisi > li, .pilih__kaki, .total, .banding tr, .harga__cara li, .harga__catat, .isi__batu, .isi__dapat > h4, .isi__dapat li, .isi__bisa'
+function tab(deret, saatPilih) {
+  const T = [...deret.querySelectorAll('[role=tab]')]
+  const pilih = (t, fokus) => {
+    const lama = T.find(x => x.getAttribute('aria-selected') === 'true'), arah = Math.sign(T.indexOf(t) - T.indexOf(lama))
+    const isi = x => document.getElementById(x.getAttribute('aria-controls'))
+    for (const x of T) { const ya = x === t; x.setAttribute('aria-selected', ya); x.tabIndex = ya ? 0 : -1; isi(x).hidden = !ya }
+    if (deret.offsetWidth) pil(deret, t)
+    if (arah && lama !== t && !tenang.matches && akar.classList.contains('dek-siap')) {
+      for (const x of [isi(lama), isi(t)]) for (const g of x.getAnimations({ subtree: true })) if (g.id === 'tab') g.cancel()
+      const jalan = (x, bingkai, opsi) => { x.animate(bingkai, { fill: 'backwards', easing: LUNCUR, ...opsi }).id = 'tab' }
+      // Panel lama bergeser keluar, lalu isi panel baru datang berurutan dari arah tab yang ditekan.
+      if (getComputedStyle(isi(lama)).display !== 'none') jalan(isi(lama), [{ visibility: 'visible', opacity: 1, transform: 'none' }, { visibility: 'visible', opacity: 0, transform: 'translate3d(' + -110 * arah + 'px, 0, 0)' }], { duration: 300, easing: 'cubic-bezier(.4, 0, .7, .5)' })
+      const urut = [...isi(t).querySelectorAll(URUTAN_MASUK)]
+      if (arah < 0) urut.reverse()
+      urut.forEach((x, n) => jalan(x, [{ opacity: 0, transform: 'translate3d(' + 130 * arah + 'px, 0, 0)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: 130 + n * Math.min(34, 330 / urut.length) }))
+    }
+    if (fokus) t.focus()
+    if (deret.scrollWidth > deret.clientWidth) deret.scrollTo({ left: t.offsetLeft - deret.clientWidth / 2 + t.offsetWidth / 2, behavior: tenang.matches ? 'auto' : 'smooth' })
+    saatPilih?.(t)
+  }
+  document.addEventListener('coba-bdh:slide', () => { const t = T.find(x => x.getAttribute('aria-selected') === 'true'); if (t && deret.offsetWidth) pil(deret, t) })
+  for (const t of T) t.onclick = () => pilih(t)
+  deret.addEventListener('keydown', e => {
+    const i = T.indexOf(document.activeElement), n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: T.length - 1 }[e.key]
+    if (i >= 0 && n !== undefined) { e.preventDefault(); pilih(T[(n + T.length) % T.length], true) }
+  })
+  return pilih
+}
+const slideIsi = document.getElementById('isi')
+const pilihIsi = tab(slideIsi.querySelector('.rak'), t => { if (t.dataset.jalur) slideIsi.dataset.jalur = t.dataset.jalur; else delete slideIsi.dataset.jalur; siapkanCincin?.() })
+const pilihHarga = tab(document.querySelector('.pilah'))
+
+// Cincinnya menoleh mengikuti kursor, dan bergoyang pelan sendiri kalau kursornya diam atau di HP.
+// Lembarnya 37 bingkai (sumber/batu/haluskan.py), dan dua bingkai yang bersebelahan dileburkan, jadi putarannya tidak pernah meloncat.
+const LEMBAR = new Map()
+const DIAM = 6 // bingkai yang posenya sama dengan gambar diamnya
+const cincin = { el: null, c: null, g: null, n: DIAM, tuju: DIAM, sejak: 0, bingkai: 0, lalu: 0 }
+const isiAktif = () => slide[kini]?.id === 'isi' && !sibuk && !document.hidden && !tenang.matches
+function gambarCincin(kapan) {
+  cincin.bingkai = 0
+  if (!isiAktif() || !cincin.c) return
+  const dt = Math.min(0.05, (kapan - cincin.lalu) / 1000); cincin.lalu = kapan
+  const diam = kapan - cincin.sejak - 1800
+  const tuju = diam > 0 ? 18 + Math.sin(diam / 1500 - 0.9) * 13 : cincin.tuju
+  cincin.n += (tuju - cincin.n) * (1 - Math.exp(-dt * (diam > 0 ? 1.8 : 7)))
+  const { c, g } = cincin, s = c.canvas.width, i = Math.min(35, Math.max(0, Math.floor(cincin.n))), sisa = Math.min(1, Math.max(0, cincin.n - i)), sel = g.width / 7
+  c.clearRect(0, 0, s, s)
+  for (const [m, a] of [[i, 1], [i + 1, sisa]]) if (a > 0.004) { c.globalAlpha = a; c.drawImage(g, m % 7 * sel, Math.floor(m / 7) * sel, sel, sel, 0, 0, s, s) }
+  cincin.el.classList.add('is-putar')
+  cincin.bingkai = requestAnimationFrame(gambarCincin)
+}
+async function siapkanCincin() {
+  const el = slideIsi.querySelector('.isi:not([hidden]) .cincin')
+  if (cincin.el && cincin.el !== el) { cincin.el.classList.remove('is-putar'); cincin.el = cincin.c = null }
+  if (!el || !isiAktif()) return
+  if (cincin.el !== el) {
+    cincin.el = el
+    const nama = el.dataset.putar
+    if (!LEMBAR.has(nama)) LEMBAR.set(nama, fetch('assets/batu/putar-' + nama + '.webp').then(r => r.blob()).then(b => createImageBitmap(b)).catch(() => null)) // dibuka di luar utas utama
+    const g = await LEMBAR.get(nama)
+    if (!g || cincin.el !== el) return
+    let k = el.querySelector('canvas')
+    if (!k) { k = document.createElement('canvas'); el.append(k) }
+    k.width = k.height = Math.round(Math.min(440, el.offsetWidth * Math.min(2, devicePixelRatio || 1)))
+    cincin.c = k.getContext('2d'); cincin.g = g; cincin.n = DIAM; cincin.sejak = performance.now() - 1500
+  }
+  if (cincin.c && !cincin.bingkai) { cincin.lalu = performance.now(); cincin.bingkai = requestAnimationFrame(gambarCincin) }
+}
+slideIsi.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { cincin.tuju = 36 * (1 - e.clientX / innerWidth); cincin.sejak = performance.now() } }, { passive: true })
+document.addEventListener('coba-bdh:slide', e => { if (e.detail === 'isi') siapkanCincin(); else if (cincin.el) { cincin.el.classList.remove('is-putar'); cincin.el = cincin.c = null } })
+document.addEventListener('visibilitychange', siapkanCincin)
+
+// ---------- harga: total dan potongannya mengikuti batu yang dipilih ----------
 const pilih = document.getElementById('pilih-batu')
 const harga = JSON.parse(pilih.dataset.harga)
 const kotak = [...pilih.querySelectorAll('[name=batu]')]
 const bagian = n => pilih.querySelector('[data-' + n + ']')
 const semua = bagian('semua')
-const kirim = bagian('kirim')
-const awal = { judul: bagian('judul').textContent, lagi: bagian('lagi').textContent, href: kirim?.href, tombol: kirim?.textContent }
-const rp = n => 'Rp' + n.toLocaleString('id-ID')
+const tombolBayar = bagian('bayar')
+const awal = { judul: bagian('judul').textContent, lagi: bagian('lagi').textContent, total: bagian('total').textContent }
+const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID')
 const urai = L => L.length < 3 ? L.join(' dan ') : L.slice(0, -1).join(', ') + ', dan ' + L.at(-1)
+let terpilih = []
+let tampil = 0
+let hitungan = 0
 
-function hitung() {
-  const nama = kotak.filter(k => k.checked).map(k => k.closest('label').querySelector('b').textContent)
-  const n = nama.length
-  const penuh = n === kotak.length
-  bagian('total').textContent = rp(harga[n || 1])
-  bagian('judul').textContent = !n ? awal.judul : penuh ? 'Semua batu, ditambah proyek dan ujian akhir' : n + ' batu: ' + urai(nama)
-  bagian('lagi').textContent = !n ? awal.lagi : penuh ? 'Sepuluh petak terbuka sampai level terakhir.' : 'Tambah satu batu lagi, totalnya jadi ' + rp(harga[n + 1]) + '.'
-  semua.textContent = penuh ? 'Kosongkan' : 'Pilih semua'
-  if (!kirim) return
-  const pesan = 'Halo, aku mau beli ' + (penuh ? 'semua batu (' + n + ')' : n + ' batu') + ' di Belajar Data & HR' + (penuh ? '' : ': ' + urai(nama)) + '. Totalnya ' + rp(harga[n]) + '.'
-  kirim.href = n ? 'https://wa.me/' + pilih.dataset.wa + '?text=' + encodeURIComponent(pesan) : awal.href
-  kirim.textContent = n ? 'Pesan lewat WhatsApp' : awal.tombol
+// Angkanya turun dari harga biasa ke harga setelah potongan.
+function turunkan(dari, ke) {
+  cancelAnimationFrame(hitungan)
+  const el = bagian('total')
+  if (tenang.matches || dari === ke) { tampil = ke; el.textContent = rp(ke); return }
+  const mulai = performance.now()
+  const jalan = t => {
+    const p = Math.min(1, (t - mulai) / 620), q = 1 - (1 - p) ** 3
+    tampil = dari + (ke - dari) * q
+    el.textContent = rp(p < 1 ? Math.round(tampil / 500) * 500 : ke)
+    if (p < 1) hitungan = requestAnimationFrame(jalan)
+  }
+  el.textContent = rp(dari)
+  hitungan = requestAnimationFrame(jalan)
 }
-semua.hidden = false
-semua.onclick = () => {
-  const isi = !kotak.every(k => k.checked)
-  for (const k of kotak) k.checked = isi
+const ulang = (el, kelas) => { el.classList.remove(kelas); void el.offsetWidth; el.classList.add(kelas) }
+function hitung(gerak = true) {
+  const baru = kotak.filter(k => k.checked)
+  const n = baru.length, penuh = n === kotak.length, biasa = harga[1] * n, jadi = harga[n], potong = biasa - jadi
+  const nama = baru.map(k => k.closest('label').querySelector('b').textContent)
+  const lama = bagian('lama'), hemat = bagian('hemat'), deret = bagian('deret')
+  bagian('judul').textContent = !n ? awal.judul : penuh ? 'Semua batu, ditambah proyek dan ujian akhir' : n + ' batu: ' + urai(nama)
+  for (const g of [...deret.children]) if (!baru.some(k => k.value === g.dataset.b)) g.remove()
+  for (const k of baru) if (!deret.querySelector('[data-b=' + k.value + ']')) { const g = k.closest('label').querySelector('img').cloneNode(); g.dataset.b = k.value; g.loading = 'eager'; deret.append(g) }
+  lama.hidden = hemat.hidden = !(potong > 0)
+  if (potong > 0) {
+    lama.textContent = rp(biasa); hemat.textContent = 'Hemat ' + rp(potong) + ' (' + Math.round(potong / biasa * 100) + '%)'
+    if (gerak) { ulang(lama, 'is-coret'); ulang(hemat, 'is-cap') }
+  }
+  if (!n) { cancelAnimationFrame(hitungan); tampil = 0; bagian('total').textContent = awal.total }
+  else if (gerak) turunkan(potong > 0 ? biasa : tampil || jadi, jadi)
+  else { tampil = jadi; bagian('total').textContent = rp(jadi) }
+  bagian('lagi').textContent = !n ? awal.lagi : penuh ? 'Sepuluh materi terbuka sampai level terakhir.' : n === 1 ? 'Tambah satu batu lagi, totalnya ' + rp(harga[2]) + ', bukan ' + rp(harga[1] * 2) + '.' : 'Tambah satu batu lagi, totalnya jadi ' + rp(harga[n + 1]) + '.'
+  semua.textContent = penuh ? 'Kosongkan' : 'Pilih semua'
+  if (tombolBayar) tombolBayar.disabled = !n
+  terpilih = nama
+}
+// Semua batu diambil: kesepuluhnya terbang dari tempatnya, berputar mengelilingi satu lingkaran, lalu masuk satu per satu ke kotak total.
+let pesta = null
+let tunggu = false
+async function rayakan() {
+  const lama = kotak.filter(k => k.checked).length
+  for (const k of kotak) k.checked = true
+  if (tenang.matches || pesta) return hitung()
+  const kartu = kotak.map(k => k.closest('label').querySelector('img'))
+  const G = await Promise.all(kartu.map(async g => { const b = new Image(); b.src = g.src.replace('-k.webp', '.webp'); try { await b.decode(); return b } catch { return g } }))
+  if (slide[kini].id !== 'harga') return hitung()
+  const W = kotak.map(k => getComputedStyle(k.closest('label')).getPropertyValue('--c-rgb').trim().replace(/\s+/g, ','))
+  const kanvas = document.createElement('canvas'), c = kanvas.getContext('2d'), u = utama.getBoundingClientRect(), r = Math.min(devicePixelRatio || 1, 1.5)
+  kanvas.className = 'pesta'; kanvas.setAttribute('aria-hidden', 'true'); kanvas.width = u.width * r; kanvas.height = u.height * r
+  utama.append(kanvas)
+  const panel = pilih.querySelector('.total'), L = u.width, T = u.height
+  const awalan = kartu.map(g => { const k = g.getBoundingClientRect(); return [k.left - u.left + k.width / 2, k.top - u.top + k.height / 2, k.width] })
+  const tj = panel.getBoundingClientRect(), tuju = [tj.left - u.left + tj.width / 2, Math.min(T - 40, tj.top - u.top + tj.height * 0.42)]
+  const sempit = L < 700, jari = Math.min(L * (sempit ? 0.38 : 0.34), 560), besar = Math.min(L * 0.24, T * (sempit ? 0.17 : 0.27)), px = L / 2, py = T * 0.47
+  const jepit = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mulus = x => x * x * (3 - 2 * x)
+  const DATANG = 0.85, MASUK = 3.05, JEDA = 0.075, TERBANG = 0.6, HABIS = MASUK + 9 * JEDA + TERBANG
+  // Laju putarnya naik lalu turun, jadi berhentinya halus. Dua putaran penuh.
+  const sudut = (i, t) => -Math.PI / 2 + i * Math.PI / 5 + mulus(jepit(t / (HABIS + 0.2))) * Math.PI * 4
+  const orbit = (i, t) => { const a = sudut(i, t), miring = 0.3 + 0.09 * Math.sin(t * 1.5), d = Math.sin(a); return [px + Math.cos(a) * jari, py + d * jari * miring - Math.sin(t * 2.4 + i * 1.3) * 5, besar * (0.86 + 0.3 * d), d] }
+  function tempat(i, t) {
+    const o = orbit(i, t), m = mulus(jepit((t - i * 0.025) / DATANG)), k = jepit((t - MASUK - i * JEDA) / TERBANG)
+    if (k > 0) { const q = k * k * (2.2 - 1.2 * k); return [o[0] + (tuju[0] - o[0]) * q, o[1] + (tuju[1] - o[1]) * q - Math.sin(k * Math.PI) * 60, o[2] * (1 - 0.82 * q), o[3], k] }
+    return [awalan[i][0] + (o[0] - awalan[i][0]) * m, awalan[i][1] + (o[1] - awalan[i][1]) * m - Math.sin(m * Math.PI) * 40, awalan[i][2] + (o[2] - awalan[i][2]) * m, o[3], 0]
+  }
+  const masuk = new Set()
+  let mulai = 0, bingkai = 0
+  await new Promise(selesai => {
+    pesta = selesai
+    kanvas.onclick = selesai
+    function gambar(kapan) {
+      mulai ||= kapan
+      const t = (kapan - mulai) / 1000
+      if (t > HABIS || document.hidden) return selesai()
+      c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, L, T)
+      const gelap = mulus(jepit(t / 0.6)) * (1 - 0.75 * mulus(jepit((t - MASUK - 0.25) / 0.9)))
+      c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = 'rgba(6,6,5,' + 0.86 * gelap + ')'; c.fillRect(0, 0, L, T)
+      c.globalCompositeOperation = 'lighter'
+      // jejak cahaya di belakang tiap batu, dan cahaya di bawahnya
+      const nyala = mulus(jepit((t - 0.5) / 0.7)) * (1 - jepit((t - MASUK) / 0.7))
+      if (nyala > 0) for (let i = 0; i < 10; i++) {
+        c.lineCap = c.lineJoin = 'round'
+        for (const [n, tebal] of [[22, 0.02], [17, 0.045], [12, 0.075], [8, 0.11], [4, 0.15]]) {
+          c.strokeStyle = 'rgba(' + W[i] + ',' + 0.15 * nyala + ')'; c.lineWidth = besar * tebal
+          c.beginPath()
+          for (let m = 0; m <= n; m++) { const a = orbit(i, t - m * 0.024); c.lineTo(a[0], a[1] + besar * 0.1) }
+          c.stroke()
+        }
+      }
+      const P = G.map((g, i) => ({ g, i, p: tempat(i, t) })).sort((a, b) => a.p[3] - b.p[3])
+      for (const { i, p } of P) {
+        const s = p[2] * 0.95, a = 0.3 * gelap * (0.75 + 0.25 * p[3]) + 0.35 * Math.sin(p[4] * Math.PI)
+        if (a <= 0) continue
+        const v = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], s)
+        v.addColorStop(0, 'rgba(' + W[i] + ',' + a + ')'); v.addColorStop(1, 'rgba(' + W[i] + ',0)'); c.fillStyle = v; c.fillRect(p[0] - s, p[1] - s, s * 2, s * 2)
+      }
+      c.globalCompositeOperation = 'source-over'
+      for (const { g, i, p } of P) {
+        if (p[4] >= 1) { if (!masuk.has(i)) { masuk.add(i); ulang(panel, 'is-terima') } continue }
+        c.save(); c.translate(p[0], p[1]); c.rotate(Math.cos(sudut(i, t)) * 0.16 * jepit(t / DATANG) + p[4] * 1.6)
+        c.globalAlpha = 1; c.drawImage(g, -p[2] / 2, -p[2] / 2, p[2], p[2])
+        // yang sedang di belakang sedikit lebih gelap
+        c.restore()
+      }
+      bingkai = requestAnimationFrame(gambar)
+    }
+    bingkai = requestAnimationFrame(gambar)
+  })
+  cancelAnimationFrame(bingkai); kanvas.remove(); pesta = null
+  if (lama < 10 || kotak.every(k => k.checked)) hitung()
+}
+function ambil(j) {
+  pilihHarga(document.getElementById('tb-pilih'))
+  if (j === 'semua') { tunggu = true; return }
+  for (const k of kotak) if (k.value === j) k.checked = true
   hitung()
 }
-pilih.addEventListener('change', hitung)
+// Dari slide lain, putarannya menunggu sampai slide Harga benar-benar sampai.
+document.addEventListener('coba-bdh:slide', e => { if (tunggu && e.detail === 'harga') { tunggu = false; rayakan() } })
+semua.hidden = false
+semua.onclick = () => { if (!kotak.every(k => k.checked)) return rayakan(); for (const k of kotak) k.checked = false; hitung() }
+pilih.addEventListener('change', () => kotak.every(k => k.checked) ? rayakan() : hitung())
 pilih.addEventListener('submit', e => e.preventDefault())
-// Tautan dari halaman petak: index.html?batu=sq#lengkap
+
+// ---------- pembayaran ----------
+const kotakBayar = document.getElementById('bayar')
+if (kotakBayar) {
+  const nama = document.getElementById('byr-nama')
+  const kirim = kotakBayar.querySelector('[data-byr-kirim]')
+  const tulis = () => {
+    const n = terpilih.length, apa = n === kotak.length ? 'semua batu (' + n + ')' : n + ' batu: ' + urai(terpilih)
+    for (const x of kotakBayar.querySelectorAll('[data-byr-total]')) x.textContent = rp(harga[n])
+    kotakBayar.querySelector('[data-byr-apa]').textContent = 'Untuk ' + apa + '.'
+    kirim.href = 'https://wa.me/' + pilih.dataset.wa + '?text=' + encodeURIComponent('Halo, aku sudah bayar lewat QRIS untuk Belajar Data & HR.\n\nBatu: ' + (n === kotak.length ? 'semua (' + n + ')' : urai(terpilih) + ' (' + n + ')') + '\nTotal: ' + rp(harga[n]) + '\nNama untuk kode: ' + nama.value.trim() + '\n\nIni bukti bayarnya:')
+  }
+  tombolBayar.onclick = () => { tulis(); kotakBayar.showModal(); kotakBayar.scrollTop = 0 }
+  nama.oninput = () => { nama.classList.remove('is-kurang'); tulis() }
+  kirim.onclick = e => { if (!nama.value.trim()) { e.preventDefault(); nama.classList.add('is-kurang'); nama.placeholder = 'Isi namanya dulu'; nama.focus() } }
+  kotakBayar.querySelector('[data-tutup]').onclick = () => kotakBayar.close()
+  kotakBayar.onclick = e => { if (e.target === kotakBayar) kotakBayar.close() }
+}
+
+// ---------- mulai ----------
+pilihIsi(document.getElementById('rk-da'))
+pilihHarga(document.getElementById('tb-pilih'))
+// Tautan dari halaman petak: ./?batu=sq#harga
 const diminta = new URLSearchParams(location.search).getAll('batu')
 for (const k of kotak) if (diminta.includes(k.value)) k.checked = true
-hitung()
+if (diminta[0]) { const t = document.getElementById(diminta.length > 1 ? 'rk-semua' : 'rk-' + diminta[0]); if (t) pilihIsi(t) }
+hitung(false)
+pasang(nomor(location.hash))
+kendali.hidden = false
+akar.classList.add('dek-siap')
