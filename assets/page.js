@@ -497,4 +497,4 @@ pasangSenter()
 pasangKurva()
 if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator)
   // Simpanan offline baru diisi setelah halamannya selesai dimuat dan browsernya senggang.
-  addEventListener('load', () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => navigator.serviceWorker.register('sw.js').catch(() => {})), 4000), { once: true })
+  addEventListener('load', () => setTimeout(() => (window.requestIdleCallback ?? setTimeout)(() => navigator.serviceWorker.register('sw.js').catch(() => {}), window.requestIdleCallback ? { timeout: 5000 } : 0), 4000), { once: true })
