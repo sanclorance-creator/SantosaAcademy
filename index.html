@@ -12,8 +12,8 @@
   <script src="assets/pindah.js?v=41389482"></script>
   <link rel="preload" href="assets/fonts/gantari-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/diagrams.css?v=c16e37d0">
-  <link rel="stylesheet" href="assets/batu.css?v=8f5778cc">
-  <link rel="stylesheet" href="assets/jual.css?v=cf0e7d91">
+  <link rel="stylesheet" href="assets/batu.css?v=b0de405c">
+  <link rel="stylesheet" href="assets/jual.css?v=1fd2ea97">
   <link rel="canonical" href="https://santosaacademy.online/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Belajar Data &amp; HR">
@@ -82,8 +82,19 @@
   <div class="wadah coba">
     <div class="coba__teks">
       <h2 id="jdl-coba">Coba satu soal sekarang.</h2>
-      <p>Query ini menghitung karyawan yang masih <b>aktif</b> di tiap departemen. Ganti satu kata supaya yang dihitung adalah yang sudah <b>keluar</b>, lalu tekan Jalankan dan cek.</p>
-      <details><summary>Petunjuk</summary><p>Kolom <code>status</code> hanya punya dua isi, <code>'Aktif'</code> dan <code>'Keluar'</code>.</p></details>
+      <p>Kotak ini berisi SQL, bahasa untuk bertanya ke database. Pertanyaannya sekarang: di tiap departemen, berapa karyawan yang masih <b>aktif</b>? Ubah supaya yang dihitung karyawan yang sudah <b>keluar</b>.</p>
+      <ol class="coba__langkah">
+        <li>Cari kata hijau bergaris bawah, <code>'Aktif'</code>.</li>
+        <li>Klik di situ, ganti jadi <code>'Keluar'</code>. K-nya besar, tanda kutipnya tetap.</li>
+        <li>Tekan <b>Jalankan dan cek</b>. Kalau benar, Sales naik ke baris paling atas.</li>
+      </ol>
+      <details class="coba__arti"><summary>Arti tiap baris</summary><dl>
+        <div><dt>SELECT</dt><dd>tampilkan departemen dan jumlah orangnya</dd></div>
+        <div><dt>FROM</dt><dd>ambil dari tabel karyawan</dd></div>
+        <div><dt>WHERE</dt><dd>hanya yang statusnya ini. <b>Yang kamu ganti di sini</b></dd></div>
+        <div><dt>GROUP BY</dt><dd>hitung terpisah untuk tiap departemen</dd></div>
+        <div><dt>ORDER BY</dt><dd>urutkan dari yang paling banyak</dd></div>
+      </dl></details>
     </div>
     <div class="coba__lab"><div class="lembar prose"><div class="lab lab--soal" data-lab="sql" data-soal="coba"><div class="lab__kode"><pre><code><span class="k-k">SELECT</span><span class="k-w"> </span><span class="k-n">departemen</span><span class="k-p">,</span><span class="k-w"> </span><span class="k-k">COUNT</span><span class="k-p">(</span><span class="k-o">*</span><span class="k-p">)</span><span class="k-w"> </span><span class="k-k">AS</span><span class="k-w"> </span><span class="k-n">jumlah</span>
 <span class="k-k">FROM</span><span class="k-w"> </span><span class="k-n">karyawan</span>
@@ -91,7 +102,7 @@
 <span class="k-k">GROUP</span><span class="k-w"> </span><span class="k-k">BY</span><span class="k-w"> </span><span class="k-n">departemen</span>
 <span class="k-k">ORDER</span><span class="k-w"> </span><span class="k-k">BY</span><span class="k-w"> </span><span class="k-n">jumlah</span><span class="k-w"> </span><span class="k-k">DESC</span><span class="k-p">;</span></code></pre></div><div class="lab__hasil"><div class="lab__tabel"><table><thead><tr><th>departemen</th><th class=num>jumlah</th></tr></thead><tbody><tr><td>Operasional</td><td class=num>53</td></tr><tr><td>Marketing</td><td class=num>34</td></tr><tr><td>Sales</td><td class=num>28</td></tr><tr><td>IT</td><td class=num>23</td></tr><tr><td>Keuangan</td><td class=num>21</td></tr><tr><td>HR</td><td class=num>20</td></tr></tbody></table></div><p class="lab__jumlah">6 baris</p></div><script type="application/json" class="lab__kunci">{"kolom": ["departemen", "jumlah"], "baris": [["Sales", 45], ["Operasional", 32], ["Marketing", 18], ["IT", 11], ["Keuangan", 8], ["HR", 7]], "urut": true}</script></div></div><p>Database latihannya berjalan di browser ini. Tidak ada yang perlu dipasang.</p></div>
     <div class="coba__batu" data-singgah aria-hidden="true"><img src="assets/batu/spiritus-3.webp" width="720" height="720" alt="" loading="lazy" decoding="async"></div>
-    <div class="coba__benar" id="coba-benar" hidden><p>Operasional paling banyak orangnya, tapi yang paling banyak pergi Sales. Dari sini biasanya muncul pertanyaan berikutnya: kenapa?</p><p class="coba__lanjut"><a class="btn btn--emas" href="#isi">Lihat isi batunya</a><a class="btn btn--ghost" href="sq-01-mengambil-data">Buka modul SQL pertama</a></p></div>
+    <div class="coba__benar" id="coba-benar" hidden><p class="coba__sebab">Yang berubah hanya baris <code>WHERE</code>. Tabelnya tetap sama, tapi sekarang yang dihitung orang yang sudah keluar, bukan yang masih bekerja.</p><p>Operasional paling banyak orangnya, tapi yang paling banyak pergi Sales. Dari sini biasanya muncul pertanyaan berikutnya: kenapa?</p><p class="coba__lanjut"><a class="btn btn--emas" href="#isi">Lihat isi batunya</a><a class="btn btn--ghost" href="sq-01-mengambil-data">Buka modul SQL pertama</a></p></div>
   </div>
 </section>
 
