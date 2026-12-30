@@ -159,14 +159,14 @@ async function buka(i, e, catat = true, seketika = false) {
     // batunya berganti saat putarannya paling cepat, jadi pergantiannya tidak terlihat
     G.push(gerakkan(a, [{ opacity: 1 }, { opacity: 0 }], { duration: 130, delay: 120, fill: 'both' }), gerakkan(b, [{ opacity: 0 }, { opacity: 1 }], { duration: 110, delay: 100, fill: 'both' }))
   }
-  akar.classList.add('is-terbang')
+  akar.classList.add('is-terbang'); akar.classList.toggle('is-gulir', !!terbang)
   tandai(i)
   // Jaraknya pendek dan keduanya saling melebur, jadi tiap bingkai hanya berpindah sedikit.
-  G.push(gerakkan(dari, [{ transform: 'none' }, { transform: 'translate3d(' + -24 * arah + '%, 0, 0)' }], waktu), gerakkan(dari, [{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'both' }))
-  G.push(gerakkan(ke, [{ transform: 'translate3d(' + 36 * arah + '%, 0, 0)' }, { transform: 'none' }], waktu), gerakkan(ke, [{ opacity: 0 }, { opacity: 1 }], { duration: 340, delay: 90, easing: 'ease-out', fill: 'both' }))
+  G.push(gerakkan(dari, [{ transform: 'none' }, { transform: 'translate3d(' + -24 * arah + '%, 0, 0)' }], waktu), gerakkan(dari, [{ opacity: 1 }, { opacity: 0 }], { duration: 190, easing: 'ease-out', fill: 'both' }))
+  G.push(gerakkan(ke, [{ transform: 'translate3d(' + 36 * arah + '%, 0, 0)' }, { transform: 'none' }], waktu), gerakkan(ke, [{ opacity: 0 }, { opacity: 1 }], { duration: 340, delay: 150, easing: 'ease-out', fill: 'both' }))
   const batas = new Promise(r => setTimeout(r, LAMA_GESER + 500)) // tidak pernah menunggu animasi yang macet
   try { await Promise.race([Promise.all(G.map(x => x.finished)), batas]) } catch { /* dibatalkan lewat tombol kembali */ } finally {
-    akar.classList.remove('is-terbang')
+    akar.classList.remove('is-terbang', 'is-gulir')
     for (const x of utama.querySelectorAll('[data-tuju]')) delete x.dataset.tuju
     if (sibuk) { sibuk = false; pasang(i) }
     // tombol yang tadi ditekan ikut tersembunyi bersama slidenya, jadi fokusnya dipindah ke slide yang baru

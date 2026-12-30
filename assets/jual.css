@@ -42,7 +42,8 @@
 .slide .app-footer { display: block !important; grid-column: 1 / -1; margin-top: 2.4rem; padding-inline: 0; } .slide .app-footer .wadah { width: 100%; }
 
 /* pindah slide: kedua slide bergeser, dan batunya menggelinding dari tempatnya di slide lama ke tempatnya di slide baru */
-.is-terbang [data-singgah] img, .is-terbang .cincin, .is-terbang .pilih__batu img[data-tuju] { visibility: hidden; }
+/* batu di slidenya disembunyikan hanya selama ada yang menggelinding di atasnya */
+.is-gulir [data-singgah] img, .is-gulir .cincin, .is-gulir .pilih__batu img[data-tuju] { visibility: hidden; }
 .jalan-batu { position: absolute; left: 0; top: 0; z-index: 15; transform-origin: 0 0; pointer-events: none; will-change: transform; } .jalan-batu img { will-change: transform, opacity; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 [data-singgah] img { user-select: none; }
 .menu, .pilah, .rak { position: relative; } .pil { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 7px; background: rgb(var(--c-rgb) / 0.2); box-shadow: inset 0 0 0 1px rgb(var(--c-rgb) / 0.34); transform-origin: 0 0; transition: background 0.5s, box-shadow 0.5s; pointer-events: none; } .menu > a, .pilah > button, .rak > button { z-index: 1; } .menu > a { position: relative; } .menu:has(.pil) .is-active { background: none; } .pilah:has(.pil) [aria-selected="true"] { background: none; } .pilah > button { position: relative; }
