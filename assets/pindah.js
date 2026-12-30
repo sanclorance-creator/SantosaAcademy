@@ -41,12 +41,13 @@
   let tersimpan = false
   addEventListener('pagehide', e => { tersimpan = e.persisted })
   const jalan = (vt, dari, ke, cara, a, datang) => {
-    if (tanpaPagar(dari) === tanpaPagar(ke)) return vt.skipTransition()
+    if (tanpaPagar(dari) === tanpaPagar(ke)) { vt.ready.catch(() => {}); return vt.skipTransition() }
     vt.types?.add(mundur(dari, ke, cara, a) ? 'mundur' : 'maju')
     if (cara === 'traverse' && datang && !tersimpan) bersihkan()
     else tandai(dari, ke)
-    window.bdhSampai = vt.finished.catch(() => {})
-    vt.finished.finally(bersihkan)
+    // Browser boleh membatalkannya, misalnya saat halamannya keburu tampil. Itu bukan kesalahan.
+    vt.ready.catch(() => {})
+    window.bdhSampai = vt.finished.catch(() => {}).then(bersihkan)
   }
   // Animasi pembuka hanya untuk kedatangan pertama. Halaman yang disiapkan browser sebelum dibuka memegang salinan sessionStorage
   // yang dibuang saat halamannya dibuka, jadi catatannya baru boleh dibaca dan ditulis setelah halaman benar-benar tampil.
