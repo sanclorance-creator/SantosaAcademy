@@ -70,8 +70,9 @@ void main() {
 }`
 
 // Kalau komputernya tidak kuat, gerakannya yang dikurangi. Ketajamannya tidak pernah.
-// 0: tiap bingkai, 1: setengahnya, 2: satu gambar diam. Yang terakhir dipakai diingat selama tabnya terbuka.
-const ingat = () => { try { return Math.min(2, Math.max(0, +sessionStorage.getItem('urat:hemat') || 0)) } catch { return 0 } }
+// 0: tiap bingkai, 1: setengahnya, 2: satu gambar diam. Kalau komputernya hanya sedang sibuk sebentar, gerakannya pulih sendiri.
+const ingat = () => { try { return sessionStorage.getItem('urat:hemat') === '1' ? 1 : 0 } catch { return 0 } }
+const catat = n => { try { sessionStorage.setItem('urat:hemat', Math.min(1, n)) } catch { /* mode privat */ } }
 const LANGKAH = 420
 
 function pasang(gaya, wadah) {
@@ -120,19 +121,25 @@ function pasang(gaya, wadah) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, kecil[0], kecil[1], 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
     pusat = b?.width ? [(b.left + b.width / 2 - k.left) * skala, (k.bottom - b.top - b.height / 2) * skala] : [L * 1.02, T * (innerWidth > 900 ? 0.6 : 0.9)]
   }
+  let J = [], tersendat = 0, lega = 0, pulih = 2 // paling banyak dua kali mencoba lagi, supaya tidak bolak-balik
   // Tanpa kartu grafis, semuanya dihitung prosesor: cahayanya tetap tampil, tapi diam.
   const info = gl.getExtension('WEBGL_debug_renderer_info')
-  if (/swiftshader|llvmpipe|basic render|software/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '') && !window.bdhUratPaksa) hemat = 2
-  let J = [], tersendat = 0
-  const kurangi = () => { hemat = Math.min(2, hemat + 1); J = []; berat = tersendat = 0; try { sessionStorage.setItem('urat:hemat', hemat) } catch { /* mode privat */ } }
+  if (/swiftshader|llvmpipe|basic render|software/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '') && !window.bdhUratPaksa) { hemat = 2; pulih = 0 }
+  const ganti = n => { hemat = n; J = []; berat = tersendat = lega = 0; catat(n) }
+  function kurangi() {
+    ganti(Math.min(2, hemat + 1))
+    if (hemat === 2 && pulih-- > 0) setTimeout(() => { ganti(1); sebelum = 0; jalan() }, 15000)
+  }
   function timbang(jeda) {
     if (jeda > 600) { J = []; return } // jendelanya sedang tertutup, bukan komputernya yang lambat
-    if (jeda > 90 && ++tersendat > 3) return kurangi()
+    if (jeda > 90 && ++tersendat > 8) return kurangi()
     J.push(jeda)
     if (J.length < 40) return
     const tengah = J.sort((a, b) => a - b)[20]
     J = []; tersendat = 0
-    if (tengah > (hemat ? 45 : 24)) { if (++berat > 1) kurangi() } else berat = 0
+    if (tengah > (hemat ? 60 : 24)) { lega = 0; if (++berat > 2) kurangi(); return }
+    berat = 0
+    if (hemat === 1 && tengah < 18 && ++lega > 5 && pulih-- > 0) ganti(0)
   }
   function lukis() {
     if (!kecil) return
@@ -158,7 +165,7 @@ function pasang(gaya, wadah) {
     const dt = Math.min(0.05, (kapan - lalu) / 1000 || 0)
     if (sebelum && document.readyState === 'complete') timbang(kapan - sebelum)
     sebelum = kapan
-    if (!lalu || dt > (depan ? 0.0155 : 0.026) && (hemat < 1 || ++giliran % 2)) {
+    if (!lalu || dt > (depan ? 0.0125 : 0.026) && (hemat < 1 || ++giliran % 2)) {
       lalu = kapan; waktu += dt * gaya.laju
       const tuju = getComputedStyle(batu ?? wadah).getPropertyValue('--c-rgb').trim().split(/\s+/).map(x => x / 255)
       if (tuju.length === 3) kini = kini ? kini.map((x, i) => x + (tuju[i] - x) * Math.min(1, dt * 1.6)) : tuju
