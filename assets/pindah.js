@@ -41,12 +41,10 @@
   let tersimpan = false
   addEventListener('pagehide', e => { tersimpan = e.persisted })
   const jalan = (vt, dari, ke, cara, a, datang) => {
-    if (tanpaPagar(dari) === tanpaPagar(ke)) { vt.ready.catch(() => {}); return vt.skipTransition() }
+    if (tanpaPagar(dari) === tanpaPagar(ke)) return vt.skipTransition()
     vt.types?.add(mundur(dari, ke, cara, a) ? 'mundur' : 'maju')
     if (cara === 'traverse' && datang && !tersimpan) bersihkan()
     else tandai(dari, ke)
-    // Browser boleh membatalkannya, misalnya saat halamannya keburu tampil. Itu bukan kesalahan.
-    vt.ready.catch(() => {})
     window.bdhSampai = vt.finished.catch(() => {}).then(bersihkan)
   }
   // Animasi pembuka hanya untuk kedatangan pertama. Halaman yang disiapkan browser sebelum dibuka memegang salinan sessionStorage
@@ -78,10 +76,13 @@
     akar.classList.add('pulih')
     setTimeout(() => akar.classList.remove('pulih'), 450)
   })
-  addEventListener('pageswap', e => { const a = e.activation; if (e.viewTransition && a?.entry?.url) jalan(e.viewTransition, location.href, a.entry.url, a.navigationType, a) })
+  // Browser boleh membatalkannya, misalnya saat halamannya keburu tampil. Itu bukan kesalahan.
+  const redam = vt => { for (const j of vt ? [vt.ready, vt.finished, vt.updateCallbackDone] : []) j?.catch(() => {}) }
+  addEventListener('pageswap', e => { const a = e.activation; redam(e.viewTransition); if (e.viewTransition && a?.entry?.url) jalan(e.viewTransition, location.href, a.entry.url, a.navigationType, a) })
   // Kalau browsernya tidak membuat perpindahan sendiri saat kembali, isinya digeser masuk dari kiri dengan cara biasa.
   const pulang = () => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelector('main')?.animate([{ opacity: 0, transform: 'translateX(-2.5rem)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2, .7, .2, 1)' }) }
   addEventListener('pagereveal', e => {
+    redam(e.viewTransition)
     const a = window.navigation?.activation, dari = a?.from?.url
     if (e.viewTransition && dari) jalan(e.viewTransition, dari, location.href, a.navigationType, a, true)
     else if (!e.viewTransition && a?.navigationType === 'traverse' && dari && tanpaPagar(dari) !== tanpaPagar(location.href)) pulang()
