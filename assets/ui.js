@@ -632,7 +632,8 @@ function initPembesar() {
   const isi = kotak.querySelector('.besar__isi');
   const tutup = () => kotak.close();
   kotak.querySelector('button').addEventListener('click', tutup);
-  kotak.addEventListener('close', () => isi.replaceChildren());
+  // gambarnya dibuang setelah kotaknya selesai memudar
+  kotak.addEventListener('close', () => setTimeout(() => { if (!kotak.open) isi.replaceChildren(); }, 300));
   for (const g of gambar) {
     const tombol = document.createElement('button');
     tombol.type = 'button';

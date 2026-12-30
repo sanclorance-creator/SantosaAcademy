@@ -126,13 +126,13 @@ function singgah(s, datang) {
 }
 const LAMA_GESER = 860
 let antre = null, menuju = -1, gerak = []
-async function buka(i, e, catat = true) {
+async function buka(i, e, catat = true, seketika = false) {
   if (i < 0 || i >= slide.length) return
   // Ditekan saat masih bergeser: geserannya dipercepat, lalu langsung menuju yang terakhir ditekan.
   if (sibuk) { antre = i === menuju ? null : { i, catat }; if (antre) for (const x of gerak) if (x.playState === 'running') x.playbackRate = 3; return }
   if (i === kini) return
   if (catat) try { history.pushState(null, '', i ? '#' + slide[i].id : location.pathname + location.search) } catch { /* halaman di dalam bingkai yang melarangnya */ }
-  if (tenang.matches || !catat) { slide[i].scrollTop = 0; return pasang(i) }
+  if (tenang.matches || seketika) { slide[i].scrollTop = 0; return pasang(i) }
   sibuk = true; menuju = i
   for (const g of [...GERAK.values()]) { clearTimeout(g.pewaktu); g.bersih() }
   const dari = slide[kini], ke = slide[i], arah = i > kini ? 1 : -1, waktu = { duration: LAMA_GESER, easing: LUNCUR, fill: 'both' }
@@ -192,13 +192,12 @@ document.addEventListener('click', e => {
   akar.classList.remove('is-drawer-open')
   buka(nomor(a.hash), e)
 })
-addEventListener('popstate', () => {
+addEventListener('popstate', e => {
   const terbuka = document.querySelector('dialog.bayar[open]')
   if (terbuka) return terbuka.close()
-  antre = null
-  if (sibuk) { sibuk = false; for (const s of slide) for (const g of s.getAnimations()) g.cancel() }
   const i = nomor(location.hash)
-  if (i === kini) pasang(i); else buka(i, null, false)
+  // Bergeser balik seperti saat ditekan. Kalau browsernya sudah menggeser halamannya sendiri (usapan di HP), slidenya cukup diganti.
+  if (i === kini && !sibuk) pasang(i); else buka(i, null, false, e.hasUAVisualTransition)
 })
 // Panah, Page Up, dan Page Down memindahkan slide, kecuali sedang mengetik atau berada di deretan tab.
 document.addEventListener('keydown', e => {
@@ -540,7 +539,10 @@ if (kotakBayar) {
     if (untuk !== apa) { untuk = apa; nomor = nomorBaru(); hasil.hidden = true }
     for (const x of kotakBayar.querySelectorAll('[data-byr-total]')) x.textContent = rp(harga[n])
     kotakBayar.querySelector('[data-byr-apa]').textContent = 'Untuk ' + apa + '. Nomor pesanan ' + nomor + '.'
-    kirim.href = 'https://wa.me/' + pilih.dataset.wa + '?text=' + encodeURIComponent('Halo, aku sudah bayar lewat QRIS untuk Belajar Data & HR.\n\nNomor pesanan: ' + nomor + '\nBatu: ' + (semuanya ? 'semua (' + n + ')' : urai(terpilih) + ' (' + n + ')') + '\nTotal: ' + rp(harga[n]) + '\nNama untuk kode: ' + nama.value.trim() + '\n\nIni bukti bayarnya:')
+    // Bintang dan garis bawah dibaca WhatsApp sebagai tebal dan miring. Yang ditampilkan di kotak ini tanpa tandanya.
+    const isi = ['*Konfirmasi pembayaran Santosa Academy*', '', 'Halo, aku sudah bayar lewat QRIS.', '', 'Nomor pesanan: ' + nomor, 'Yang dibeli: ' + (semuanya ? 'semua batu (' + n + ')' : n + ' batu, ' + urai(terpilih)), 'Total dibayar: *' + rp(harga[n]) + '*', 'Nama untuk kode: ' + (nama.value.trim() || '-'), 'WhatsApp: ' + (rapi(telepon.value) ? '0' + rapi(telepon.value).slice(2) : '-'), '', 'Bukti bayarnya aku kirim setelah pesan ini. Tolong dicek, ya.'].join('\n')
+    kirim.href = 'https://wa.me/' + pilih.dataset.wa + '?text=' + encodeURIComponent(isi)
+    kotakBayar.querySelector('[data-byr-pesan]').textContent = isi.replaceAll('*', '')
   }
   // Tidak ditunggu dan tidak pernah menahan pembeli. Kalau gagal, dicoba dua kali lagi. Nomor yang sama tidak dicatat dua kali oleh penerimanya.
   async function catat() {
@@ -567,7 +569,7 @@ if (kotakBayar) {
     for (const [el, cek] of isian) { const s = cek(); tandai(el, s); if (s) pertama ??= el }
     if (pertama) { e.preventDefault(); return pertama.focus() }
     tulis(); catat()
-    hasil.textContent = 'Pesanan ' + nomor + ' tinggal menunggu bukti bayarmu di WhatsApp. Kalau WhatsApp tidak terbuka, tekan tombolnya sekali lagi.'; hasil.hidden = false
+    hasil.textContent = 'Pesanan ' + nomor + ' tinggal menunggu bukti bayarmu. Di WhatsApp, kirim pesan yang sudah tertulis, lalu lampirkan gambar buktinya. Kalau WhatsApp tidak terbuka, tekan tombolnya sekali lagi.'; hasil.hidden = false
   }
   kotakBayar.querySelector('[data-tutup]').onclick = () => kotakBayar.close()
   // Hanya ketukan di luar kotaknya yang menutup. Ketukan yang meleset di dalam kotak punya sasaran yang sama, jadi letaknya yang dilihat.

@@ -73,6 +73,13 @@ button, input, textarea, select { font: inherit; color: inherit; }
 ::view-transition-old(*), ::view-transition-new(*) { mix-blend-mode: normal; }
 ::view-transition-old(root), ::view-transition-old(batu):only-child { animation: padam 0.1s linear both; }
 ::view-transition-new(root), ::view-transition-new(batu):only-child { animation: nyala 0.28s 0.08s cubic-bezier(0.15, 0.65, 0.3, 1) both; }
+/* Punya arah: masuk ke halaman berikutnya datang dari kanan, kembali datang dari kiri. */
+@keyframes ke-kiri { to { opacity: 0; transform: translateX(-2rem); } } @keyframes ke-kanan { to { opacity: 0; transform: translateX(3.5rem); } }
+@keyframes dari-kanan { from { opacity: 0; transform: translateX(2rem); } } @keyframes dari-kiri { from { opacity: 0; transform: translateX(-3.5rem); } }
+:root:active-view-transition-type(maju)::view-transition-old(root) { animation: ke-kiri 0.12s ease-in both; }
+:root:active-view-transition-type(maju)::view-transition-new(root) { animation: dari-kanan 0.36s 0.1s cubic-bezier(0.15, 0.7, 0.2, 1) both; }
+:root:active-view-transition-type(mundur)::view-transition-old(root) { animation: ke-kanan 0.16s ease-in both; }
+:root:active-view-transition-type(mundur)::view-transition-new(root) { animation: dari-kiri 0.44s 0.14s cubic-bezier(0.15, 0.7, 0.2, 1) both; }
 ::view-transition-group(batu) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(0.3, 0.05, 0.1, 1); }
 ::view-transition-old(batu):not(:only-child) { animation: none; opacity: 0; }
 ::view-transition-new(batu):not(:only-child) { animation: none; }
@@ -516,6 +523,8 @@ img { -webkit-user-drag: none; }
 
 /* ---------- 12 dialog ---------- */
 dialog { border: 0; padding: 0; color: var(--putih); } dialog::backdrop { background: rgb(0 0 0 / 0.84); }
+/* Kotak yang ditutup pamit dulu. Browser lama langsung menutupnya. */
+dialog, dialog::backdrop { transition: display 0.24s allow-discrete, overlay 0.24s allow-discrete; } dialog:not([open]) { animation: pamit 0.24s ease-in both; pointer-events: none; } dialog:not([open])::backdrop { animation: padam 0.24s ease both; } .naik, .naik::backdrop { transition: none; } @keyframes pamit { to { opacity: 0; transform: translateY(1.1rem) scale(0.985); } }
 dialog[open]::backdrop { animation: nyala 0.3s ease both; } .naik[open] { animation: naik-masuk 0.42s var(--halus) both; } .tamat[open] { animation: nyala 0.5s ease both; } .naik.is-tutup, .naik.is-tutup::backdrop { animation: padam 0.18s ease both; }
 @keyframes naik-masuk { from { opacity: 0; transform: translateY(1.25rem) scale(0.985); } } @keyframes kabar-masuk { from { opacity: 0; transform: translateY(1.25rem); } }
 .naik { width: min(54rem, 94vw); max-height: 94vh; overflow: auto; border: 1px solid rgb(var(--c-rgb) / 0.4); border-radius: 20px; background: radial-gradient(55% 90% at 22% 45%, rgb(var(--c-rgb) / 0.42), transparent), var(--c-malam); }
@@ -535,7 +544,7 @@ dialog[open]::backdrop { animation: nyala 0.3s ease both; } .naik[open] { animat
 /* isi yang datang setelah diklik: soal berikutnya, pembahasan, hasil query, lipatan */
 .quiz__question, .quiz__options, .quiz__result { animation: nyala 0.3s ease both; }
 .quiz__feedback { overflow: clip; animation: nyala 0.35s ease both; } .lab__hasil > *, .lab__pesan { animation: nyala 0.28s ease both; }
-:is(.prose, .slide, .data-kartu) details::details-content { display: flow-root; height: 0; overflow: clip; opacity: 0; transition: height 0.3s var(--halus), opacity 0.25s, content-visibility 0.3s allow-discrete; } :is(.prose, .slide, .data-kartu) details[open]::details-content { height: auto; opacity: 1; }
+:is(.prose, .slide, .data-kartu, .side-nav) details::details-content { display: flow-root; height: 0; overflow: clip; opacity: 0; transition: height 0.3s var(--halus), opacity 0.25s, content-visibility 0.3s allow-discrete; } :is(.prose, .slide, .data-kartu, .side-nav) details[open]::details-content { height: auto; opacity: 1; }
 
 /* ---------- 13 layar kecil ---------- */
 @media (max-width: 1240px) { .topbar__reading { display: none; } .isi-level { grid-template-columns: repeat(2, minmax(0, 1fr)); } .modul:nth-child(3) { border-left: 0; } .modul:nth-child(n + 3) { border-top: 1px solid var(--line); } .posisi { grid-template-columns: 1fr 1fr; } .posisi > div:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--garis); padding-left: 0; } .posisi > div:nth-child(2) { padding-right: 0; } }

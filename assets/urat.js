@@ -1,5 +1,5 @@
 // Urat cahaya di kepala halaman. Sepuluh helai mengalir dan bertemu di batu halaman itu.
-// Digambar kartu grafis di ukuran layar yang sebenarnya, supaya helainya tajam. Kalau komputernya tidak kuat, ukurannya turun sendiri.
+// Digambar kartu grafis di ukuran layar yang sebenarnya, supaya helainya tajam. Kalau komputernya tidak kuat, gerakannya yang dikurangi.
 // Berhenti begitu kepalanya tidak terlihat, jadi tempat membacanya tetap tenang.
 const tenang = matchMedia('(prefers-reduced-motion: reduce)')
 const WARNA = [[25, 201, 139], [74, 130, 255], [255, 156, 26], [230, 192, 44], [160, 107, 255], [44, 198, 222], [255, 82, 56], [255, 90, 150], [166, 211, 47], [157, 184, 232]]
@@ -13,117 +13,152 @@ const GAYA = [
   { di: '.kepala', batu: '', satu: 0, laju: 0.5, kuat: 0.72, kiri: 0.1, hp: 'pojok' }
 ]
 
-const SUDUT = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }'
-const WARNAI = `#extension GL_OES_standard_derivatives : enable
-precision highp float;
-uniform vec2 u; uniform vec2 pusat; uniform float t; uniform vec3 w[10]; uniform vec3 kini; uniform float hp; uniform float satu; uniform float kuat; uniform float kiriRedup; uniform float tebal; uniform vec3 dasar;
+// Dua lapis. Helainya pita tipis yang selalu digambar sebesar piksel layar, jadi tajam di komputer mana pun.
+// Cahaya lembut di sekelilingnya tidak punya tepi, jadi cukup digambar kecil lalu dibesarkan, dan itu yang membuatnya ringan.
+const BERSAMA = `precision highp float;
+uniform vec2 u; uniform vec2 pusat; uniform float t; uniform vec3 w[10]; uniform vec3 kini; uniform float hp; uniform float satu; uniform float kuat; uniform float kiriRedup; uniform float px;
 float acak(float x) { return fract(sin(x * 91.17) * 4375.85); }
 float riak(float x, float s) { return sin(x * 1.7 + s) * .5 + sin(x * 3.1 - s * 1.9) * .3 + sin(x * 5.3 + s * 2.7) * .2; }
+float jarak(float x) { float c = pusat.x / u.y; return x < c ? clamp((c - x) / c, 0., 1.) : clamp((x - c) / max(u.x / u.y - c, .05), 0., 1.); }
+float helai(float x, float f) {
+  float buka = pow(jarak(x), 1.55), kiri = step(x, pusat.x / u.y), a = (f - 4.5) / 4.5, z = acak(f + 3.);
+  return pusat.y / u.y + buka * (a * mix(.42, .72, kiri) + mix(-.06, .1, kiri)) + riak(x * 1.6 - t * (.16 + z * .12), f * 2.1 + t * .11) * (.012 + buka * .16);
+}
+float denyutan(float x, float f) { return pow(.5 + .5 * sin(x * mix(-1., 1., step(x, pusat.x / u.y)) * 5.5 - t * (1.1 + acak(f + 3.)) + f * 1.7), 7.); }
+// tulisan ada di sebelah kiri (di HP, di atas atau di bawah batunya), jadi cahayanya diredupkan di sana
+float redup(vec2 q) { float y = pusat.y / u.y, L = u.x / u.y; return kuat * (hp > 1.5 ? mix(.16, 1., smoothstep(.3, -.05, q.y - y - .12)) : hp > .5 ? smoothstep(-.02, .42, q.y - (y - .42)) : mix(kiriRedup, 1., smoothstep(L * .3, L * .56, q.x))); }
+`
+const SUDUT = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }'
+const KABUT = `#extension GL_OES_standard_derivatives : enable
+${BERSAMA}
 void main() {
-  vec2 q = gl_FragCoord.xy / u.y; vec2 c = pusat / u.y; float L = u.x / u.y;
-  vec3 r = vec3(0.);
-  float s = q.x < c.x ? clamp((c.x - q.x) / c.x, 0., 1.) : clamp((q.x - c.x) / max(L - c.x, .05), 0., 1.);
-  float buka = pow(s, 1.55), kiri = step(q.x, c.x);
+  vec2 q = gl_FragCoord.xy / u.y; float s = jarak(q.x), buka = pow(s, 1.55); vec3 r = vec3(0.);
   for (int i = 0; i < 10; i++) {
-    float f = float(i), a = (f - 4.5) / 4.5, z = acak(f + 3.);
-    float y = c.y + buka * (a * mix(.42, .72, kiri) + mix(-.06, .1, kiri)) + riak(q.x * 1.6 - t * (.16 + z * .12), f * 2.1 + t * .11) * (.012 + buka * .16);
-    // jarak tegak lurus ke helainya, jadi yang menanjak sama tebal dengan yang datar
-    float miring = 0.;
+    float f = float(i), z = acak(f + 3.), y = helai(q.x, f), miring = 0.;
 #ifdef GL_OES_standard_derivatives
     miring = min(abs(dFdx(y)) * u.y, 3.);
 #endif
-    float d = abs(q.y - y) / sqrt(1. + miring * miring);
-    // tidak pernah lebih tipis dari satu piksel, karena yang lebih tipis terlihat putus-putus
-    float lebar = max(mix(.0016, .0052, buka) * (1. + z) * tebal, 1.1 / u.y);
-    float inti = lebar / (d + lebar), kabut = exp(-d * d / (.0016 + buka * .011));
-    float denyut = pow(.5 + .5 * sin((q.x * mix(-1., 1., kiri)) * 5.5 - t * (1.1 + z) + f * 1.7), 7.);
-    float terang = (pow(inti, 1.7) * (.5 + denyut * 1.5) + kabut * (.085 + denyut * .1)) * smoothstep(1.02, .3, s);
-    vec3 warna = mix(w[i], kini * (.7 + .6 * z), satu);
-    r += mix(warna, kini, .12 + .5 * smoothstep(.32, 0., s)) * terang;
+    float d = abs(q.y - y) / sqrt(1. + miring * miring), denyut = denyutan(q.x, f), lebar = max(mix(.002, .0045, buka) * (1. + z), 1.6 / u.y);
+    float terang = (pow(lebar / (d + lebar), 1.5) * (.2 + denyut * .55) + exp(-d * d / (.0014 + buka * .009)) * (.075 + denyut * .1)) * smoothstep(1.02, .3, s);
+    r += mix(mix(w[i], kini * (.7 + .6 * z), satu), kini, .12 + .5 * smoothstep(.32, 0., s)) * terang;
   }
-  float j = distance(q, c); r += kini * (.12 * exp(-j * j * 9.) + .1 * exp(-j * j * 60.));
-  // tulisan ada di sebelah kiri (di HP, di atas atau di bawah batunya), jadi cahayanya diredupkan di sana
-  float redup = hp > 1.5 ? mix(.16, 1., smoothstep(.3, -.05, q.y - c.y - .12)) : hp > .5 ? smoothstep(-.02, .42, q.y - (c.y - .42)) : mix(kiriRedup, 1., smoothstep(L * .3, L * .56, q.x));
-  r *= redup * kuat; r = 1. - exp(-r * 1.25);
-  r += (acak(q.x * 71. + q.y * 317. + t) - .5) * .012;
-  // di kepala halaman alfanya nol: cahayanya ditambahkan ke warna di bawahnya, bukan menutupinya
-  gl_FragColor = vec4(dasar + max(r, 0.) * .92, dasar.r > 0. ? 1. : 0.);
+  float j = distance(q, pusat / u.y); r += kini * (.12 * exp(-j * j * 9.) + .1 * exp(-j * j * 60.));
+  gl_FragColor = vec4(1. - exp(-r * redup(q) * 1.25), 1.);
+}`
+// Bintik halus yang tidak terlihat, supaya cahaya yang memudar tidak bergaris-garis.
+const TEMPEL = `precision highp float; uniform vec2 u; uniform sampler2D gambar; uniform float t;
+float acak(vec2 p) { vec3 a = fract(p.xyx * .1031); a += dot(a, a.yzx + 33.33); return fract((a.x + a.y) * a.z); }
+void main() { gl_FragColor = vec4(max(texture2D(gambar, gl_FragCoord.xy / u).rgb + (acak(gl_FragCoord.xy + fract(t) * 61.) - .5) / 160., 0.), 0.); }`
+// Tiap helai satu pita: dua titik di tiap langkah, digeser tegak lurus dari garis tengahnya.
+const PITA = `attribute vec2 p; uniform float f; ${BERSAMA}
+varying float tepi; varying float jari; varying vec2 q;
+void main() {
+  float x = p.x * u.x / u.y, h = 1.5 / u.y, y = helai(x, f), buka = pow(jarak(x), 1.55);
+  vec2 n = normalize(vec2(helai(x - h, f) - helai(x + h, f), 2. * h));
+  jari = max(mix(.62, 1.15, buka) * (1. + acak(f + 3.) * .55) * px, .72);
+  tepi = p.y * (jari * 3. + 1.); q = vec2(x, y) + n * tepi / u.y;
+  gl_Position = vec4(q * u.y / u * 2. - 1., 0., 1.);
+}`
+const HELAI = `${BERSAMA}
+uniform float f; uniform vec3 warnanya; varying float tepi; varying float jari; varying vec2 q;
+void main() {
+  float s = jarak(q.x), denyut = denyutan(q.x, f), inti = exp(-tepi * tepi / (jari * jari));
+  vec3 warna = mix(mix(warnanya, kini * (.7 + .6 * acak(f + 3.)), satu), kini, .12 + .5 * smoothstep(.32, 0., s));
+  // tengahnya memutih seperti kabel neon yang menyala
+  vec3 r = mix(warna, vec3(1.), inti * inti * (.22 + denyut * .4)) * inti * (.75 + denyut * 1.5) * smoothstep(1.02, .3, s);
+  gl_FragColor = vec4(1. - exp(-r * redup(q) * 1.25), 0.);
 }`
 
-// Mutu gambar: 1 berarti setajam layarnya. Yang terakhir dipakai diingat selama tabnya terbuka.
-const TINGKAT = [0.36, 0.62, 1]
-const MUTU = () => { let m = 0; try { m = +sessionStorage.getItem('urat:mutu') } catch { /* mode privat */ } return TINGKAT.includes(m) ? m : TINGKAT[innerWidth > 900 ? 0 : 1] }
+// Kalau komputernya tidak kuat, gerakannya yang dikurangi. Ketajamannya tidak pernah.
+// 0: tiap bingkai, 1: setengahnya, 2: satu gambar diam. Yang terakhir dipakai diingat selama tabnya terbuka.
+const ingat = () => { try { return Math.min(2, Math.max(0, +sessionStorage.getItem('urat:hemat') || 0)) } catch { return 0 } }
+const LANGKAH = 420
 
 function pasang(gaya, wadah) {
   const kanvas = document.createElement('canvas')
   const depan = gaya.di === '.slide--beranda'
   kanvas.className = depan ? 'urat' : 'urat urat--kepala'
   kanvas.setAttribute('aria-hidden', 'true')
-  const gl = kanvas.getContext('webgl', { antialias: false, alpha: !depan, powerPreference: 'low-power' })
+  const gl = kanvas.getContext('webgl', { antialias: false, alpha: !depan, depth: false, powerPreference: 'low-power' })
   if (!gl) return
   gl.getExtension('OES_standard_derivatives')
   const buat = (jenis, isi) => { const s = gl.createShader(jenis); gl.shaderSource(s, isi); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s }
-  const p = gl.createProgram()
-  gl.attachShader(p, buat(gl.VERTEX_SHADER, SUDUT)); gl.attachShader(p, buat(gl.FRAGMENT_SHADER, WARNAI)); gl.linkProgram(p); gl.useProgram(p)
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-  const titik = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(titik); gl.vertexAttribPointer(titik, 2, gl.FLOAT, false, 0, 0)
-  const di = Object.fromEntries(['u', 'pusat', 't', 'kini', 'hp', 'satu', 'kuat', 'kiriRedup', 'tebal', 'dasar', 'w'].map(n => [n, gl.getUniformLocation(p, n)]))
-  gl.uniform3fv(di.w, new Float32Array(URUT.flatMap(i => WARNA[i].map(x => x / 255))))
-  gl.uniform1f(di.satu, gaya.satu); gl.uniform1f(di.kuat, gaya.kuat); gl.uniform1f(di.kiriRedup, gaya.kiri)
-  if (depan) gl.uniform3f(di.dasar, 0.0275, 0.0314, 0.0314); else gl.uniform3f(di.dasar, 0, 0, 0)
+  const rakit = (titik, warna) => {
+    const p = gl.createProgram()
+    gl.attachShader(p, buat(gl.VERTEX_SHADER, titik)); gl.attachShader(p, buat(gl.FRAGMENT_SHADER, warna)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p)
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p))
+    const di = {}
+    for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name.replace('[0]', ''); di[n] = gl.getUniformLocation(p, n) }
+    return { p, di }
+  }
+  const kabut = rakit(SUDUT, KABUT), tempel = rakit(SUDUT, TEMPEL), pita = rakit(PITA, HELAI)
+  const wadahTitik = isi => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(isi), gl.STATIC_DRAW); return b }
+  const penuh = wadahTitik([-1, -1, 3, -1, -1, 3]), jalur = wadahTitik(Array.from({ length: LANGKAH + 1 }, (_, i) => [i / LANGKAH, -1, i / LANGKAH, 1]).flat())
+  gl.enableVertexAttribArray(0)
+  const gambarKecil = gl.createTexture(), bingkaiKecil = gl.createFramebuffer()
+  gl.bindTexture(gl.TEXTURE_2D, gambarKecil)
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, bingkaiKecil); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gambarKecil, 0)
+  // Cahaya ditumpuk tanpa pernah melewati putih. Di kepala halaman alfanya tetap nol: cahayanya ditambahkan ke warna di bawahnya, bukan menutupinya.
+  gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_COLOR, gl.ZERO, gl.ONE)
+  if (depan) gl.clearColor(0.0275, 0.0314, 0.0314, 1); else gl.clearColor(0, 0, 0, 0)
+  const SEPULUH = URUT.map(i => WARNA[i].map(x => x / 255))
   wadah.prepend(kanvas)
 
   const batu = gaya.batu ? wadah.querySelector(gaya.batu) : null
-  let kini = null, mutu = MUTU(), pasti = false, berat = 0, bingkai = 0, lalu = 0, waktu = 20, sebelum = 0, pusat = [0, 0], terlihat = true
+  let kini = null, hemat = ingat(), berat = 0, bingkai = 0, lalu = 0, waktu = 20, sebelum = 0, pusat = [0, 0], terlihat = true, skala = 1, kecil = null, persis = null, giliran = 0
   function ukur() {
     const k = wadah.getBoundingClientRect(), b = batu?.getBoundingClientRect(), luas = k.width * k.height
-    if (!luas) return
-    // piksel layar yang sebenarnya, dibatasi supaya layar 4K tidak menggambar empat kali lipat
-    const s = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt((innerWidth > 900 ? 2.4e6 : 9e5) / luas)) * mutu
-    kanvas.width = Math.round(k.width * s); kanvas.height = Math.round(k.height * s)
-    gl.viewport(0, 0, kanvas.width, kanvas.height)
-    gl.uniform1f(di.tebal, depan ? 0.62 : 1.5)
-    pusat = b?.width ? [(b.left + b.width / 2 - k.left) * s, (k.bottom - b.top - b.height / 2) * s] : [kanvas.width * 1.02, kanvas.height * (innerWidth > 900 ? 0.6 : 0.9)]
-    // di HP batunya tidak tampil di kepala modul, jadi cahayanya bertemu di pojok dan tulisannya bersih
-    gl.uniform1f(di.kuat, gaya.kuat * (innerWidth > 900 || gaya.hp !== 'pojok' ? 1 : 0.6))
+    if (!luas) return kecil = null // slidenya sedang tidak tampil
+    const r = devicePixelRatio || 1
+    // piksel layar yang sebenarnya. Batasnya hanya terasa di layar 4K
+    skala = Math.min(r, 2.5, Math.sqrt(9e6 / luas))
+    const [L, T] = persis && skala === r && Math.abs(persis[0] - k.width * r) < 2 && Math.abs(persis[1] - k.height * r) < 2 ? persis : [Math.round(k.width * skala), Math.round(k.height * skala)]
+    if (kanvas.width !== L || kanvas.height !== T) { kanvas.width = L; kanvas.height = T }
+    const m = Math.min(1, Math.sqrt(1.7e5 / (L * T)))
+    kecil = [Math.max(1, Math.round(L * m)), Math.max(1, Math.round(T * m))]
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, kecil[0], kecil[1], 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+    pusat = b?.width ? [(b.left + b.width / 2 - k.left) * skala, (k.bottom - b.top - b.height / 2) * skala] : [L * 1.02, T * (innerWidth > 900 ? 0.6 : 0.9)]
   }
-  // Mulai dari gambar kecil yang ringan, lalu ditajamkan bertahap selama jeda antargambarnya tidak bertambah.
-  // Begitu satu tingkat terasa berat, kembali ke tingkat sebelumnya. Tidak pernah ada halaman yang menunggu kartu grafis.
   // Tanpa kartu grafis, semuanya dihitung prosesor: cahayanya tetap tampil, tapi diam.
   const info = gl.getExtension('WEBGL_debug_renderer_info')
-  let diam = /swiftshader|llvmpipe|basic render|software/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ''), tersendat = 0, tingkat = TINGKAT.indexOf(mutu), J = [], dasar = 0
-  if (diam) mutu = 0.62
-  const pakai = n => { tingkat = n; mutu = TINGKAT[n]; J = []; ukur(); lalu = 0 }
+  if (/swiftshader|llvmpipe|basic render|software/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '') && !window.bdhUratPaksa) hemat = 2
+  let J = [], tersendat = 0
+  const kurangi = () => { hemat = Math.min(2, hemat + 1); J = []; berat = tersendat = 0; try { sessionStorage.setItem('urat:hemat', hemat) } catch { /* mode privat */ } }
   function timbang(jeda) {
     if (jeda > 600) { J = []; return } // jendelanya sedang tertutup, bukan komputernya yang lambat
-    if (jeda > 90 && jeda < 600 && ++tersendat > 2 && !pasti) { tersendat = 0; pasti = true; if (tingkat) pakai(tingkat - 1); else diam = true; return simpan() }
-    J.push(Math.min(100, jeda))
-    if (J.length < 26) return
-    const tengah = J.slice(6).sort((a, b) => a - b)[10]
-    J = []
-    if (pasti) {
-      // sudah selesai menajamkan, tinggal berjaga kalau komputernya belakangan jadi sibuk
-      if (tengah > Math.max(30, dasar * 1.6) && tingkat) { if (++berat > 2) { berat = 0; pakai(tingkat - 1); simpan() } } else berat = 0
-      return
-    }
-    if (!dasar) dasar = tengah
-    if (tengah > 55 && !tingkat) { diam = pasti = true; return } // terlalu berat untuk bergerak: cukup satu gambar
-    if (tengah > Math.max(18, dasar * 1.3)) { pasti = true; if (tingkat) pakai(tingkat - 1) }
-    else if (tingkat < TINGKAT.length - 1) return pakai(tingkat + 1)
-    pasti = true; simpan()
+    if (jeda > 90 && ++tersendat > 3) return kurangi()
+    J.push(jeda)
+    if (J.length < 40) return
+    const tengah = J.sort((a, b) => a - b)[20]
+    J = []; tersendat = 0
+    if (tengah > (hemat ? 45 : 24)) { if (++berat > 1) kurangi() } else berat = 0
   }
-  const simpan = () => { try { sessionStorage.setItem('urat:mutu', mutu) } catch { /* mode privat */ } }
   function lukis() {
-    gl.uniform2f(di.u, kanvas.width, kanvas.height); gl.uniform2f(di.pusat, ...pusat)
-    gl.uniform1f(di.t, waktu); gl.uniform3fv(di.kini, kini ?? [0.6, 0.65, 0.62]); gl.uniform1f(di.hp, innerWidth > 900 ? 0 : gaya.hp === 'atas' ? 1 : 2)
-    gl.drawArrays(gl.TRIANGLES, 0, 3)
+    if (!kecil) return
+    const layar = [kanvas.width, kanvas.height], nyala = kini ?? [0.6, 0.65, 0.62]
+    // di HP batunya tidak tampil di kepala modul, jadi cahayanya bertemu di pojok dan tulisannya bersih
+    const kuat = gaya.kuat * (innerWidth > 900 || gaya.hp !== 'pojok' ? 1 : 0.6), hp = innerWidth > 900 ? 0 : gaya.hp === 'atas' ? 1 : 2
+    const isi = ({ p, di }, u) => {
+      const m = u[1] / layar[1]
+      gl.useProgram(p); gl.viewport(0, 0, ...u); gl.uniform2f(di.u, ...u); gl.uniform2f(di.pusat, pusat[0] * u[0] / layar[0], pusat[1] * m); gl.uniform1f(di.t, waktu)
+      gl.uniform3f(di.kini, ...nyala); gl.uniform1f(di.hp, hp); gl.uniform1f(di.satu, gaya.satu); gl.uniform1f(di.kuat, kuat); gl.uniform1f(di.kiriRedup, gaya.kiri)
+    }
+    gl.disable(gl.BLEND)
+    gl.bindBuffer(gl.ARRAY_BUFFER, penuh); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, bingkaiKecil); isi(kabut, kecil); gl.uniform3fv(kabut.di.w, SEPULUH.flat()); gl.drawArrays(gl.TRIANGLES, 0, 3)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, ...layar); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND)
+    gl.useProgram(tempel.p); gl.uniform2f(tempel.di.u, ...layar); gl.uniform1f(tempel.di.t, waktu); gl.drawArrays(gl.TRIANGLES, 0, 3)
+    gl.bindBuffer(gl.ARRAY_BUFFER, jalur); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+    isi(pita, layar); gl.uniform1f(pita.di.px, skala)
+    for (let i = 0; i < 10; i++) { gl.uniform1f(pita.di.f, i); gl.uniform3f(pita.di.warnanya, ...SEPULUH[i]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 2 * LANGKAH + 2) }
   }
   function gambar(kapan) {
     bingkai = 0
     const dt = Math.min(0.05, (kapan - lalu) / 1000 || 0)
     if (sebelum && document.readyState === 'complete') timbang(kapan - sebelum)
     sebelum = kapan
-    if (dt > (depan ? 0.0155 : 0.026) || !lalu) {
+    if (!lalu || dt > (depan ? 0.0155 : 0.026) && (hemat < 1 || ++giliran % 2)) {
       lalu = kapan; waktu += dt * gaya.laju
       const tuju = getComputedStyle(batu ?? wadah).getPropertyValue('--c-rgb').trim().split(/\s+/).map(x => x / 255)
       if (tuju.length === 3) kini = kini ? kini.map((x, i) => x + (tuju[i] - x) * Math.min(1, dt * 1.6)) : tuju
@@ -132,11 +167,14 @@ function pasang(gaya, wadah) {
     }
     jalan()
   }
-  const jalan = () => { if (!bingkai && !diam && !tenang.matches && !document.hidden && terlihat && !document.documentElement.classList.contains('is-terbang')) bingkai = requestAnimationFrame(gambar) }
-  const mulai = () => { ukur(); lalu = 0; if (tenang.matches || diam) gambar(performance.now()); else jalan() }
+  const jalan = () => { if (!bingkai && hemat < 2 && !tenang.matches && !document.hidden && terlihat && !document.documentElement.classList.contains('is-terbang')) bingkai = requestAnimationFrame(gambar) }
+  // digambar seketika setelah ukurannya berubah, karena mengubah ukuran kanvas mengosongkannya
+  const mulai = () => { ukur(); lalu = sebelum = 0; cancelAnimationFrame(bingkai); gambar(performance.now()) }
   new ResizeObserver(mulai).observe(wadah)
-  new IntersectionObserver(E => { terlihat = E.at(-1).isIntersecting; if (terlihat) { lalu = sebelum = 0; jalan() } }).observe(wadah)
-  for (const e of ['visibilitychange', 'coba-bdh:slide']) document.addEventListener(e, () => { lalu = sebelum = 0; jalan() })
+  // Ukuran persis dalam piksel layar, supaya di layar 125% atau 150% gambarnya tidak dilebur ulang oleh browser.
+  try { new ResizeObserver(E => { const s = E.at(-1).devicePixelContentBoxSize?.[0]; if (s?.inlineSize && s.blockSize && (persis?.[0] !== s.inlineSize || persis[1] !== s.blockSize)) { persis = [s.inlineSize, s.blockSize]; mulai() } }).observe(kanvas, { box: 'device-pixel-content-box' }) } catch { /* Safari: cukup dibulatkan */ }
+  new IntersectionObserver(E => { terlihat = E.at(-1).isIntersecting; if (terlihat) { sebelum = 0; jalan() } }).observe(wadah)
+  for (const e of ['visibilitychange', 'coba-bdh:slide']) document.addEventListener(e, () => { sebelum = 0; jalan() })
   kanvas.addEventListener('webglcontextlost', e => { e.preventDefault(); kanvas.classList.remove('is-hidup') })
 }
 function mulai() {
