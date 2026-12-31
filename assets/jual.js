@@ -372,6 +372,34 @@ slideIsi.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') {
 document.addEventListener('coba-bdh:slide', e => { if (e.detail === 'isi') siapkanCincin(); else if (cincin.el) { cincin.el.classList.remove('is-putar'); cincin.el = cincin.c = null } })
 document.addEventListener('visibilitychange', siapkanCincin)
 
+// ---------- isi paket tiap batu di slide Alat ----------
+// Di laptop cukup diarahkan. Di layar sempit isinya membuka di bawah batunya, dan menutup kalau disentuh lagi.
+const koper = document.querySelector('.koper'), sempitKoper = matchMedia('(max-width: 1180px)')
+const barisKoper = [...koper.children]
+function bukaKoper(li) {
+  for (const x of barisKoper) { const ya = x === li; x.classList.toggle('is-buka', ya); x.lastElementChild.inert = !ya; x.firstElementChild.setAttribute('aria-expanded', String(ya)) }
+}
+bukaKoper(koper.querySelector('.is-buka'))
+let niat = 0
+for (const li of barisKoper) {
+  const b = li.firstElementChild
+  // Ditunggu sebentar, supaya batu yang hanya dilewati kursor menuju isinya tidak ikut terbuka.
+  b.onpointerenter = e => { if (e.pointerType !== 'mouse' || sempitKoper.matches) return; clearTimeout(niat); niat = setTimeout(bukaKoper, 110, li) }
+  b.onpointerleave = () => clearTimeout(niat)
+  b.onfocus = () => { if (!sempitKoper.matches && b.matches(':focus-visible')) bukaKoper(li) }
+  b.onclick = () => {
+    clearTimeout(niat)
+    if (!sempitKoper.matches) return bukaKoper(li)
+    // Paket di atasnya ikut menutup. Barisnya ditahan di tempat jari menyentuh, supaya tidak meloncat ke atas layar.
+    const y = b.getBoundingClientRect().top, gulung = b.closest('.slide')
+    let habis = performance.now() + 460
+    gulung.addEventListener('touchmove', () => { habis = 0 }, { once: true, passive: true })
+    bukaKoper(li.classList.contains('is-buka') ? null : li)
+    const tahan = () => { if (performance.now() > habis) return; gulung.scrollTop += b.getBoundingClientRect().top - y; requestAnimationFrame(tahan) }
+    tahan()
+  }
+}
+
 // ---------- harga: total dan potongannya mengikuti batu yang dipilih ----------
 const pilih = document.getElementById('pilih-batu')
 const harga = JSON.parse(pilih.dataset.harga)
@@ -525,7 +553,7 @@ if (kotakBayar) {
   const nama = document.getElementById('byr-nama'), telepon = document.getElementById('byr-wa')
   const kirim = kotakBayar.querySelector('[data-byr-kirim]'), hasil = kotakBayar.querySelector('[data-byr-hasil]')
   const pencatat = kotakBayar.dataset.pesanan // Web App yang mencatat pesanan. Kosong: pesanannya hanya lewat WhatsApp.
-  let nomor = '', untuk = ''
+  let nomor = '', untuk = '', terkirim = null
   // Contoh: SA-261230-7KQ2. Tanggalnya WIB. Nomor yang sama dipakai selama batunya tidak diganti, jadi menekan dua kali tidak membuat dua pesanan.
   const nomorBaru = () => 'SA-' + new Date(Date.now() + 7 * 36e5).toISOString().slice(2, 10).replaceAll('-', '') + '-' + [...crypto.getRandomValues(new Uint8Array(4))].map(b => '23456789ABCDEFGHJKMNPQRSTVWXYZAB'[b & 31]).join('')
   const rapi = t => { const a = t.replace(/\D/g, '').replace(/^(?:0062|62|0)/, ''); return /^8\d{7,11}$/.test(a) ? '62' + a : '' }
@@ -568,7 +596,10 @@ if (kotakBayar) {
     let pertama
     for (const [el, cek] of isian) { const s = cek(); tandai(el, s); if (s) pertama ??= el }
     if (pertama) { e.preventDefault(); return pertama.focus() }
-    tulis(); catat()
+    // Pesanan kedua untuk orang lain, dengan batu yang sama, perlu nomornya sendiri. Kalau hanya satu isian yang diganti, itu salah ketik yang dibetulkan.
+    const siapa = [nama.value.trim(), rapi(telepon.value)]
+    if (terkirim && terkirim.nomor === nomor && terkirim.siapa.every((x, i) => x !== siapa[i])) untuk = ''
+    tulis(); terkirim = { nomor, siapa }; catat()
     hasil.textContent = 'Pesanan ' + nomor + ' tinggal menunggu bukti bayarmu. Di WhatsApp, kirim pesan yang sudah tertulis, lalu lampirkan gambar buktinya. Kalau WhatsApp tidak terbuka, tekan tombolnya sekali lagi.'; hasil.hidden = false
   }
   kotakBayar.querySelector('[data-tutup]').onclick = () => kotakBayar.close()

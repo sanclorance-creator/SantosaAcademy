@@ -11,7 +11,7 @@ export const BUKA = SEMUA ? BUKA_SITUS : Object.fromEntries(Object.entries(BUKA_
 export const TERKUNCI = SEMUA ? TERKUNCI_SITUS : PAGES.filter(p => p.jalur && !punya(p.jalur)).map(p => p.slug)
 // Batu yang dibutuhkan satu alamat, sejalan dengan butuh() di functions/_middleware.js. '' berarti terbuka untuk semua pembeli.
 const RUMAH = Object.fromEntries(Object.entries(JALUR).map(([j, v]) => [v.rumah, j]))
-const DATA = { 'latihan-penjualan.xlsx': 'da|ed', 'latihan-hr-lanjutan.xlsx': 'hr', 'toko-online-mentah.zip': 'da|py|pb|ed' }
+const DATA = { 'latihan-penjualan.xlsx': 'da|ed', 'latihan-hr-lanjutan.xlsx': 'hr', 'latihan-statistik.xlsx': 'st', 'latihan-hr-kasus.xlsx': 'hr', 'latihan-eda.xlsx': 'ed', 'latihan-sales.xlsx': 'sl', 'latihan-marketing.xlsx': 'mk', 'latihan-keuangan.xlsx': 'ku', 'toko-online-mentah.zip': 'da|py|pb|ed' }
 export function batuUntuk(alamat) {
   const [f, ekor = ''] = alamat.replace(/^\.?\//, '').replace(/\.html(?=$|[?#])/, '').split(/[?#](.*)/s)
   const x = /^praktik-([a-z-]+)-\d$/.exec(f) ?? /^lembar-kerja\/lk-([a-z]{2}-\d\d)-/.exec(f) ?? /^latihan\/(python|proyek-sdm)/.exec(f)
