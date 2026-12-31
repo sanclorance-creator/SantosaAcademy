@@ -641,7 +641,7 @@ dialog[open]::backdrop { animation: nyala 0.3s ease both; } .naik[open] { animat
 .gelap .sinkron { gap: 0; } .gelap .sinkron > div { padding-right: clamp(1.5rem, 4vw, 3.5rem); } .gelap .sinkron > div + div { padding: 0 0 0 clamp(1.5rem, 4vw, 3.5rem); border-left: 1px solid var(--line-2); }
 
 /* Bantuan: judul di kiri, isinya di kanan */
-@media (min-width: 901px) { .badan--dua > section { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 46rem); gap: 1rem clamp(2rem, 6vw, 6rem); } }
+@media (min-width: 901px) { .badan--dua > section { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 1rem clamp(2rem, 6vw, 6rem); } }
 .gelap .badan--dua > section + section { padding-top: clamp(2.2rem, 4vw, 3.4rem); margin-top: clamp(2.2rem, 4vw, 3.4rem); border-top: 1px solid var(--line); } .gelap .badan--dua h2 { margin: 0; } .badan--dua section > div > * + * { margin-top: 1rem; } .badan--dua section > div > p { color: var(--text); }
 .prose .kontak { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.8rem; padding: 0; list-style: none; } .prose .kontak li { position: relative; margin: 0; padding: 1.2rem 1.35rem 1.35rem; border: 1px solid rgb(var(--c-rgb) / 0.34); border-radius: 14px; background: radial-gradient(90% 120% at 0% 0%, rgb(var(--c-rgb) / 0.26), transparent 78%), rgb(var(--c-rgb) / 0.05); transition: border-color 0.25s; } .prose .kontak li:hover { border-color: var(--c); } .kontak span { color: var(--c-terang); font-size: 1rem; } .kontak__ke { display: block; margin-top: 0.2rem; color: #f1f5f3; font: 380 1.32rem/1.3 var(--font-judul); text-decoration: none; overflow-wrap: anywhere; } .kontak__ke::after { content: ''; position: absolute; inset: 0; border-radius: 14px; }
 .uang td:last-child { position: relative; padding-left: 1.7rem; } .uang td:last-child::before { content: ''; position: absolute; left: 0.35rem; top: 1.35em; width: 0.62rem; height: 0.62rem; border-radius: 50%; background: #19c98b; } .uang .is-ya { color: #86f3c9; } .uang .is-tidak { color: #ffa899; } .uang .is-tidak::before { background: #ff5238 !important; }
@@ -653,3 +653,15 @@ dialog[open]::backdrop { animation: nyala 0.3s ease both; } .naik[open] { animat
 /* petunjuk dan jawaban yang dilipat */
 .soal__bantu { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-top: 0.4rem; } .soal__bantu details { flex: 0 0 auto; max-width: 100%; } .soal__bantu details[open] { flex: 1 0 100%; min-width: 0; } .prose .soal__bantu details > :not(summary) { margin-left: 0; }
 .prose .pembahasan { margin: 1.8rem 0; padding: 0.3rem 1.3rem; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); } .prose .pembahasan > :not(summary) { margin-left: 0; }
+
+/* ---------- lebar halaman di laptop ----------
+   Isinya memakai lebar yang sama dengan bilah atas: kirinya sejajar logo, daftar isinya di kanan sejajar tombol Materi.
+   Kalimat tetap dibatasi supaya nyaman dibaca, sedangkan tabel, gambar, latihan, dan kartu memakai lebar penuh. Di bawah 1081px berlaku susunan HP. */
+@media (min-width: 1081px) {
+  .baca__kisi { grid-template-columns: minmax(0, 1fr) 15.5rem; justify-content: stretch; } .baca__kisi > aside { order: 2; }
+  .baca__kisi .prose > :is(p, ul:not([class]), ol:not([class]), blockquote, details, h2, h3, h4, .wb-callout, .surat, .petunjuk), .badan--dua .prose p, .badan--dua .prose > div > ul:not([class]) { max-width: 52rem; }
+  .baca__kisi .prose > .table-wrap > table { width: max-content; min-width: min(100%, 52rem); max-width: 100%; }
+  .baca__kisi .prose > :is(.gambar, .diagram) { max-width: 60rem; }
+  .baca__kisi .prose > :is(pre, .py) { width: fit-content; min-width: min(100%, 52rem); max-width: 100%; }
+}
+@media (min-width: 1240px) { .peta-jalan__baris { columns: 2; column-gap: 3rem; } .peta-jalan__baris > li { break-inside: avoid; } }
