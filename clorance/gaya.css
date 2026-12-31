@@ -52,6 +52,8 @@ nav a:hover{text-decoration-line:underline}
 .gerak .tahap .lewat{border-color:var(--merah)}
 .gerak .tahap .kini{color:var(--terang)}
 .gerak .asah img{opacity:1;-webkit-mask:linear-gradient(104deg,#000 var(--m,-12%),transparent calc(var(--m,-12%) + 11%)),linear-gradient(104deg,transparent var(--k,-12%),#000 calc(var(--k,-12%) + 11%));-webkit-mask-composite:source-in;mask:linear-gradient(104deg,#000 var(--m,-12%),transparent calc(var(--m,-12%) + 11%)),linear-gradient(104deg,transparent var(--k,-12%),#000 calc(var(--k,-12%) + 11%));mask-composite:intersect}
+/* Sebelum skripnya jalan, yang terlihat hanya bongkahannya */
+.gerak .asah img:first-child{--m:112%}
 .gerak .asah .senter{-webkit-mask:none;mask:none;animation:padam 2.6s .5s var(--halus) both}
 @keyframes padam{0%{opacity:0}28%{opacity:1}55%{opacity:1}100%{opacity:0}}
 .teks{display:grid;gap:14px}

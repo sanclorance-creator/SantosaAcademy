@@ -1,11 +1,10 @@
 {
-const akar=document.documentElement,tenang=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const tenang=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const antara=(p,a,b)=>Math.min(1,Math.max(0,(p-a)/(b-a))),lunak=x=>x*x*(3-2*x);
 
 // Panggung: nama bergeser satu baris, batunya diasah sesuai guliran
 const panggung=document.querySelector('.panggung');
 if(!tenang){
-  akar.classList.add('gerak');
   const batu=[...panggung.querySelectorAll('.asah img')],kata=[...panggung.querySelectorAll('.teks>p')],tahap=[...panggung.querySelectorAll('.tahap li')];
   const potong=[[.1,.32],[.4,.58],[.66,.84]],ganti=[.2,.47,.73];
   let kini=0,sasaran=0,jalan=0,lama=-1;
@@ -31,7 +30,12 @@ if(!tenang){
   addEventListener('scroll',gulir,{passive:true});addEventListener('resize',gulir);
   kini=sasaran=ukur();lukis(kini);
   // Saat halaman dibuka, bongkahannya disenter sebentar
-  if(!kini){const s=new Image(720,720);s.className='senter';s.alt='';s.src='gambar/batu/raflesia-0-senter.webp';s.onanimationend=()=>s.remove();s.decode().then(()=>batu[0].after(s),()=>{})}
+  if(!kini){
+    const s=new Image(720,720);s.className='senter';s.alt='';s.src='gambar/batu/raflesia-0-senter.webp';s.onanimationend=()=>s.remove();
+    s.decode().then(()=>{if(!sasaran)batu[0].after(s)},()=>{});
+    // Begitu digulir, senternya padam supaya tidak tertinggal di belakang batu
+    addEventListener('scroll',()=>{if(s.isConnected)s.animate([{opacity:getComputedStyle(s).opacity},{opacity:0}],{duration:220,fill:'forwards'}).onfinish=()=>s.remove()},{once:true,passive:true});
+  }
 }
 
 // Sepuluh batu
