@@ -242,6 +242,9 @@ lembar-kerja.html
 lembar-kerja/lk-da-02-fondasi-excel.xlsx
 lembar-kerja/lk-da-03-rumus-inti.xlsx
 lembar-kerja/lk-hr-02-rekrutmen-dan-seleksi.xlsx
+lembar-kerja/lk-ku-01-membaca-laba-rugi.xlsx
+lembar-kerja/lk-mk-01-corong-pemasaran.xlsx
+lembar-kerja/lk-sl-01-membaca-penjualan.xlsx
 marketing.html
 mk-01-corong-pemasaran.html
 pb-01-laporan-pertama.html
