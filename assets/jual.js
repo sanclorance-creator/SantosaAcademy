@@ -220,7 +220,8 @@ document.addEventListener('keydown', e => {
   if (!arah) return
   const s = slide[kini], halaman = e.key.startsWith('Page')
   if (halaman && (arah > 0 ? s.scrollTop + s.clientHeight < s.scrollHeight - 2 : s.scrollTop > 0)) { e.preventDefault(); return s.scrollBy({ top: arah * s.clientHeight * 0.85, behavior: tenang.matches ? 'auto' : 'smooth' }) }
-  e.preventDefault(); buka(kini + arah)
+  e.preventDefault(); if (sibuk && e.repeat) return
+  buka((sibuk ? antre?.i ?? menuju : kini) + arah) // ditekan dua kali cepat berarti dua slide, bukan satu
 })
 // Roda dan usapan: isi slide digulir dulu sampai habis. Baru setelah berhenti sebentar dan digulir lagi, slidenya pindah.
 let mentok = 0

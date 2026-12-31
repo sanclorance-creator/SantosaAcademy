@@ -8,29 +8,27 @@
   container-type: inline-size;
   --arrow: var(--blue-ink);
   --gap: 2rem;
-  margin: 1.5rem 0;
-  padding: clamp(1rem, 2.2vw, 1.5rem);
+  margin: var(--j24) 0;
+  padding: var(--sela);
   border: 1px solid var(--line);
-  border-radius: var(--radius-xl, 12px);
+  border-radius: var(--r16);
   overflow-wrap: normal;
   word-break: normal;
   background: var(--surface);
-  font-size: 0.92rem;
-  line-height: 1.45;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--text);
 }
 
 .diagram figcaption {
-  margin-top: 1.1rem;
-  padding-top: 0.8rem;
+  margin-top: var(--j16);
+  padding-top: var(--j12);
   border-top: 1px solid var(--line);
-  font-size: 0.86rem;
-  line-height: 1.5;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
 .diagram b {
-  font-weight: 550;
+  font-weight: 600;
   color: var(--text);
 }
 
@@ -46,25 +44,24 @@
 .dg-node {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: var(--j4);
   min-width: 0;
   height: 100%;
-  padding: 0.7rem 0.85rem;
+  padding: var(--j12) var(--j12);
   border: 1px solid var(--line-2);
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--r8);
   background: var(--raised);
 }
 
 .dg-node > span {
-  font-size: 0.84rem;
-  line-height: 1.4;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
 .dg-node > .dg-kicker {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.02em;
+  font-size: var(--t14); line-height: var(--l14);
+  letter-spacing: 0;
   color: var(--blue-ink);
 }
 
@@ -176,12 +173,11 @@
 }
 
 .flow--long .dg-node {
-  padding: 0.65rem;
+  padding: var(--j12);
 }
 
 .flow--long .dg-node > b {
-  font-size: 0.86rem;
-  line-height: 1.3;
+  font-size: var(--t14); line-height: var(--l14);
 }
 
 .prose figure.diagram:has(> .flow--narrow) {
@@ -197,7 +193,7 @@
   display: flex;
   align-items: center;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
@@ -214,7 +210,7 @@
   counter-increment: dg-step;
   content: counter(dg-step);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--blue-ink);
 }
 
@@ -225,7 +221,7 @@
   margin: 0.55rem 0 0;
   padding-top: 1.35rem;
   text-align: center;
-  font-size: 0.84rem;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
@@ -236,9 +232,9 @@
   left: calc((100% - (var(--n) - 1) * var(--gap)) / (2 * var(--n)));
   right: calc((100% - (var(--n) - 1) * var(--gap)) / (2 * var(--n)));
   height: 0.85rem;
-  border: 1.5px dashed var(--arrow);
+  border: 1px dashed var(--arrow);
   border-top: 0;
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 var(--r8) var(--r8);
 }
 
 .flow-return::after {
@@ -255,12 +251,12 @@
 .dg-columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem 2.5rem;
+  gap: var(--j24) var(--j48);
 }
 
 .diagram .dg-columns__head {
-  margin: 0 0 0.75rem;
-  font-size: 0.8rem;
+  margin: 0 0 var(--j12);
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
@@ -289,9 +285,9 @@
   right: 0;
   top: calc(25% - 3px);
   bottom: calc(25% - 3px);
-  border: 1.5px solid var(--arrow);
+  border: 1px solid var(--arrow);
   border-left: 0;
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 var(--r8) var(--r8) 0;
 }
 
 .converge > .dg-node {
@@ -310,7 +306,7 @@
 .ninebox {
   display: grid;
   grid-template-columns: 1.6rem 4.6rem repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--j8);
 }
 
 .diagram .ninebox__axis-y {
@@ -320,7 +316,7 @@
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   text-align: center;
-  font-size: 0.8rem;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
@@ -328,23 +324,23 @@
   grid-column: 2;
   margin: 0;
   align-self: center;
-  font-size: 0.8rem;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
 .ninebox__cell {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: var(--j4);
   min-height: 4.6rem;
-  padding: 0.6rem 0.7rem;
+  padding: var(--j8) var(--j12);
   border: 1px solid var(--line-2);
-  border-radius: var(--radius-sm, 6px);
+  border-radius: var(--r8);
   background: var(--raised);
 }
 
 .ninebox__cell > span {
-  font-size: 0.8rem;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
@@ -378,7 +374,7 @@
 .diagram .ninebox__col {
   margin: 0;
   text-align: center;
-  font-size: 0.8rem;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
@@ -388,23 +384,23 @@
 
 .diagram .ninebox__axis-x {
   grid-column: 3 / -1;
-  margin: 0.1rem 0 0;
+  margin: var(--j4) 0 0;
   text-align: center;
-  font-size: 0.8rem;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
 /* --- Rentang gaji (.range) --------------------------------------------------- */
 .diagram .range__title {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--j16);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25rem 0.75rem;
+  gap: var(--j4) var(--j12);
 }
 
 .range__title > span {
-  font-size: 0.84rem;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
@@ -413,7 +409,7 @@
   height: 12px;
   margin: 0 0.5rem;
   border: 1px solid var(--blue-line);
-  border-radius: 6px;
+  border-radius: var(--r8);
   background: var(--blue-tint);
 }
 
@@ -436,14 +432,14 @@
 .diagram .range__marks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.45rem;
-  margin-top: 0.85rem;
+  gap: var(--j8);
+  margin-top: var(--j12);
 }
 
 .range__marks > li {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: var(--j4);
 }
 
 .range__marks > li:nth-child(2) {
@@ -458,23 +454,23 @@
 
 .range__marks span {
   font-family: var(--font-mono);
-  font-size: 0.84rem;
+  font-size: var(--t14); line-height: var(--l14);
   font-variant-numeric: tabular-nums;
 }
 
 .range__marks small {
-  font-size: 0.78rem;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
 .range__zones {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 0.9rem;
-  padding-top: 0.75rem;
+  gap: var(--j16);
+  margin-top: var(--j16);
+  padding-top: var(--j12);
   border-top: 1px dashed var(--line-2);
-  font-size: 0.82rem;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
@@ -494,8 +490,8 @@
 }
 
 .tree + .tree {
-  margin-top: 1.25rem;
-  padding-top: 1.25rem;
+  margin-top: var(--j24);
+  padding-top: var(--j24);
   border-top: 1px dashed var(--line-2);
 }
 
@@ -516,8 +512,8 @@
 
 .diagram .tree__branches {
   display: grid;
-  gap: 8px;
-  padding-left: 2.1rem;
+  gap: var(--j8);
+  padding-left: var(--j32);
 }
 
 .tree__branches > li {
@@ -560,22 +556,21 @@
 .tree__stages {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.6rem;
+  gap: var(--j24);
 }
 
 .tree__stages > span {
-  font-size: 0.78rem;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
 .diagram .chain > li {
   position: relative;
-  padding: 0.45rem 0.65rem;
+  padding: var(--j8) var(--j12);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm, 6px);
+  border-radius: var(--r8);
   background: var(--raised);
-  font-size: 0.86rem;
-  line-height: 1.35;
+  font-size: var(--t14); line-height: var(--l14);
 }
 
 .chain > li:first-child {
@@ -607,10 +602,10 @@
 .dash {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  padding: 10px;
+  gap: var(--j8);
+  padding: var(--j12);
   border: 1px solid var(--line-2);
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--r8);
   background: var(--bg);
 }
 
@@ -620,53 +615,52 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding: 0.55rem 0.7rem;
+  gap: var(--j8) var(--j16);
+  padding: var(--j8) var(--j12);
   border-bottom: 1px solid var(--line);
 }
 
 .dash__head > b {
-  font-size: 0.88rem;
+  font-size: var(--t14); line-height: var(--l14);
 }
 
 .dash__slicers {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--j8);
 }
 
 .dash__slicers > span {
-  padding: 0.2rem 0.55rem;
+  padding: var(--j4) var(--j8);
   border: 1px solid var(--line-2);
-  border-radius: 4px;
-  font-size: 0.76rem;
+  border-radius: var(--r4);
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
 .dash__kpi {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
-  padding: 0.65rem 0.75rem;
+  gap: var(--j4);
+  padding: var(--j12) var(--j12);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm, 6px);
+  border-radius: var(--r8);
   background: var(--surface);
 }
 
 .dash__kpi > span {
-  font-size: 0.76rem;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
 .dash__kpi > b {
-  font-size: 1.45rem;
+  font-size: var(--t24); line-height: var(--l24);
   font-weight: 600;
-  line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
 
 .dash__kpi small {
-  font-size: 0.8rem;
+  font-size: var(--t14); line-height: var(--l14);
   font-weight: 400;
   color: var(--muted);
 }
@@ -675,26 +669,26 @@
   grid-column: span 2;
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
-  padding: 0.65rem 0.75rem 0.5rem;
+  gap: var(--j4);
+  padding: var(--j12) var(--j12) var(--j8);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm, 6px);
+  border-radius: var(--r8);
   background: var(--surface);
 }
 
 .dash__panel > b {
-  font-size: 0.84rem;
+  font-size: var(--t14); line-height: var(--l14);
 }
 
 .dash__panel > span {
-  font-size: 0.74rem;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
 .dash__panel > svg {
   width: 100%;
   height: auto;
-  margin-top: 0.4rem;
+  margin-top: var(--j8);
   color: var(--line-2);
 }
 
@@ -705,20 +699,19 @@
 
 /* --- Anatomi rumus (.formula) ---------------------------------------------- */
 .diagram .formula__syntax {
-  margin: 0 0 0.9rem;
-  font-size: 0.84rem;
+  margin: 0 0 var(--j16);
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
 .diagram .formula__syntax code {
   display: block;
-  margin-top: 0.35rem;
-  padding: 0.45rem 0.65rem;
+  margin-top: var(--j4);
+  padding: var(--j8) var(--j12);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm, 6px);
+  border-radius: var(--r8);
   background: var(--bg);
-  font-size: 0.82rem;
-  line-height: 1.5;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -727,11 +720,11 @@
   display: flex;
   flex-wrap: nowrap;
   align-items: baseline;
-  gap: 0.5rem 1rem;
+  gap: var(--j8) var(--j16);
   margin: 0;
-  padding: 1.5rem 1rem 0.9rem;
+  padding: var(--j24) var(--j16) var(--j16);
   border: 1px solid var(--line-2);
-  border-radius: var(--radius-sm, 6px);
+  border-radius: var(--r8);
   background: var(--bg);
   overflow-x: auto;
   scrollbar-width: thin;
@@ -747,7 +740,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  font-size: 1.02rem;
+  font-size: var(--t16); line-height: var(--l16);
   line-height: 2.1;
   color: var(--text);
   white-space: nowrap;
@@ -772,9 +765,9 @@
   width: 1.15rem;
   height: 1.15rem;
   border: 1px solid var(--blue-line);
-  border-radius: 4px;
+  border-radius: var(--r4);
   background: var(--blue-deep);
-  font-size: 0.7rem;
+  font-size: var(--t14); line-height: var(--l14);
   font-weight: 600;
   line-height: 1;
   color: var(--blue-ink);
@@ -782,7 +775,7 @@
 
 .formula__result {
   font-family: var(--font-mono);
-  font-size: 0.92rem;
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--ok);
   white-space: nowrap;
 }
@@ -790,16 +783,15 @@
 .diagram .formula__legend {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: 0.6rem 1.25rem;
-  margin-top: 1rem;
+  gap: var(--j8) var(--j24);
+  margin-top: var(--j16);
 }
 
 .formula__legend > li {
   display: grid;
   grid-template-columns: 1.3rem minmax(0, 1fr);
-  gap: 0.5rem;
-  font-size: 0.86rem;
-  line-height: 1.45;
+  gap: var(--j8);
+  font-size: var(--t14); line-height: var(--l14);
   color: var(--muted);
 }
 
@@ -810,10 +802,10 @@
   width: 1.3rem;
   height: 1.3rem;
   border: 1px solid var(--blue-line);
-  border-radius: 5px;
+  border-radius: var(--r4);
   background: var(--blue-deep);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--t14); line-height: var(--l14);
   font-weight: 600;
   color: var(--blue-ink);
 }
@@ -932,7 +924,7 @@
 
   .tree {
     grid-template-columns: 1fr;
-    gap: 0.75rem;
+    gap: var(--j12);
   }
 
   .tree__root::after {
@@ -940,7 +932,7 @@
   }
 
   .diagram .tree__branches {
-    padding-left: 1.4rem;
+    padding-left: var(--j24);
   }
 
   .tree__branches > li:not(.tree__stages)::before {
@@ -975,15 +967,15 @@
 
   .chain {
     grid-template-columns: minmax(0, 1fr);
-    gap: 5px;
+    gap: var(--j4);
   }
 
   .chain > li:nth-child(2) {
-    margin-left: 1.1rem;
+    margin-left: var(--j16);
   }
 
   .chain > li:nth-child(3) {
-    margin-left: 2.2rem;
+    margin-left: var(--j32);
   }
 
   .chain > li + li::before {
@@ -994,8 +986,7 @@
     height: auto;
     background: none;
     transform: translateY(-52%);
-    font-size: 0.9rem;
-    line-height: 1;
+    font-size: var(--t14); line-height: var(--l14);
     color: var(--muted);
   }
 
@@ -1012,8 +1003,8 @@
   }
 
   .ninebox__cell {
-    padding: 0.5rem;
-    font-size: 0.8rem;
+    padding: var(--j8);
+    font-size: var(--t14); line-height: var(--l14);
   }
 
   .range__zones {
@@ -1036,7 +1027,7 @@
 
   .ninebox {
     grid-template-columns: 1.1rem 1.1rem repeat(3, minmax(0, 1fr));
-    gap: 5px;
+    gap: var(--j4);
   }
 
   .diagram .ninebox__row {
@@ -1044,28 +1035,27 @@
     transform: rotate(180deg);
     justify-self: center;
     text-align: center;
-    font-size: 0.74rem;
+    font-size: var(--t14); line-height: var(--l14);
   }
 
   .ninebox__cell {
-    padding: 0.45rem 0.35rem 0.45rem 0.45rem;
-    font-size: 0.78rem;
+    padding: var(--j8) var(--j4) var(--j8) var(--j8);
+    font-size: var(--t14); line-height: var(--l14);
   }
 
   .ninebox__cell > span {
-    font-size: 0.72rem;
-    line-height: 1.3;
+    font-size: var(--t14); line-height: var(--l14);
   }
 
   .diagram .range__marks span {
-    font-size: 0.74rem;
+    font-size: var(--t14); line-height: var(--l14);
   }
 
   .diagram .formula__line code {
-    font-size: 0.88rem;
+    font-size: var(--t14); line-height: var(--l14);
   }
 
   .formula__result {
-    font-size: 0.84rem;
+    font-size: var(--t14); line-height: var(--l14);
   }
 }
