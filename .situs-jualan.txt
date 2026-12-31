@@ -195,6 +195,7 @@ assets/periksa.js
 assets/pindah.js
 assets/praktik.js
 assets/progress-core.js
+assets/qris.png
 assets/quiz-core.js
 assets/quiz.js
 assets/sql/LICENSE-sql.js.txt
