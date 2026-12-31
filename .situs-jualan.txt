@@ -227,15 +227,9 @@ latihan/api/pelamar.json
 latihan/eksperimen-pelatihan.csv
 latihan/kantor.db
 latihan/latihan-bisnis.xlsx
-latihan/latihan-eda.xlsx
-latihan/latihan-keuangan.xlsx
-latihan/latihan-marketing.xlsx
 latihan/latihan-people-analytics.xlsx
-latihan/latihan-sales.xlsx
-latihan/latihan-statistik.xlsx
 latihan/pelamar-per-bulan.zip
 latihan/python-1-beginner.ipynb
-latihan/toko-online-mentah.zip
 latihan/toko-online.db
 latihan/toko-powerbi.zip
 lembar-kerja.html
