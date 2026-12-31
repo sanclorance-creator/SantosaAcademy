@@ -461,6 +461,7 @@ img { -webkit-user-drag: none; }
 .kunci-contoh { margin-top: 1rem; padding: 1.3rem 1.5rem 1.4rem; border: 1px dashed var(--line-2); border-radius: 12px; } .kunci-contoh .tugas__tombol { margin-top: 0.6rem; }
 #contoh-isi { margin-top: 1rem; } #contoh-isi > * + * { margin-top: 1rem; } #contoh-isi h4 { margin-top: 2rem; font-size: 1.2rem; font-weight: 600; } #contoh-isi blockquote { padding: 0.2rem 0 0.2rem 1.2rem; border-left: 3px solid var(--line-2); }
 .g-ttk { fill: var(--aksen-isi); } .g-grs--2 { stroke: var(--muted); stroke-width: 2.4; } .g-ttk--2 { fill: var(--muted); }
+.g-kum { fill: none; stroke: var(--muted); stroke-width: 1.6; } .g-med { fill: none; stroke: var(--text); stroke-width: 3; }
 .kisi-kartu--dua { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); } .wb-card__title a { text-decoration: none; } .wb-card__title a::after { content: ''; position: absolute; inset: 0; } .wb-card[data-proyek-kartu] { position: relative; } .wb-card[data-proyek-kartu]:hover { background: var(--surface); } .wb-card__status { margin-top: auto; padding-top: 1rem; font-size: 0.97rem; } .wb-card.is-selesai .wb-card__status { color: var(--ok); }
 .langkah-proyek { margin-top: 0.9rem; padding-left: 1.3rem; max-width: 46rem; } .langkah-proyek li + li { margin-top: 0.4rem; } .langkah-proyek + p { margin-top: 1rem; max-width: 46rem; color: var(--muted); }
 .toc__link.is-benar { color: var(--ok); } .toc__link.is-benar::after { content: '\00a0✓'; } .toc__link.is-dibantu { text-decoration: line-through; text-decoration-thickness: 1px; }
