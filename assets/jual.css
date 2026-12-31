@@ -115,7 +115,7 @@
 /* slide 4: alat */
 #alat .slide__lead { max-width: 58rem; }
 .alat__atas { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem; align-items: center; } .alat__batu { width: min(9.5rem, 18vh); width: min(9.5rem, 18svh); margin-block: -1rem; }
-.pakai-jari { display: none; } @media (hover: none) { .pakai-jari { display: inline; } .pakai-kursor { display: none; } }
+.pakai-jari { display: none; } @media (hover: none), (max-width: 1180px) { .pakai-jari { display: inline; } .pakai-kursor { display: none; } }
 .koper { position: relative; display: grid; grid-template: repeat(5, minmax(3.5rem, 1fr)) / repeat(2, minmax(0, 11.5rem)) minmax(0, 1fr); gap: 0 0.5rem; min-height: 21.5rem; margin-top: clamp(1.2rem, 3.4vh, 2.2rem); margin-top: clamp(1.2rem, 3.4svh, 2.2rem); list-style: none; }
 .koper > li:nth-child(odd) { grid-column: 1; } .koper > li:nth-child(even) { grid-column: 2; }
 .koper button { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); align-items: center; gap: 0.75rem; width: 100%; height: 100%; padding: 0.25rem 0.6rem 0.25rem 0.5rem; border: 0; border-top: 1px solid var(--garis); border-radius: 0; background: none; color: #a9b4af; font: inherit; text-align: left; cursor: pointer; }
@@ -223,6 +223,7 @@
 /* tulisannya mengikuti batu yang tampil, jadi lebarnya dipatok ke nama terpanjang */
 #continue-link { min-width: 14.6rem; } #continue-label { display: block; }
 @media (max-width: 480px) { #continue-link { min-width: 0; } }
+@media (min-width: 1181px) and (max-height: 700px) { .koper__isi { padding-block: 0.85rem 0.7rem; } }
 /* Panel yang tidak aktif disembunyikan dengan opacity dan inert, bukan visibility: Chrome kadang tidak menurunkan visibility
    ke isi yang baru dianimasikan, jadi panelnya tampil tapi kosong. */
 .harga__muat > :not([hidden]), .isi__muat > :not([hidden]) { position: relative; z-index: 1; }
