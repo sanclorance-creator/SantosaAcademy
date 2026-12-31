@@ -228,6 +228,7 @@ latihan/eksperimen-pelatihan.csv
 latihan/kantor.db
 latihan/latihan-bisnis.xlsx
 latihan/latihan-keuangan.xlsx
+latihan/latihan-marketing.xlsx
 latihan/latihan-people-analytics.xlsx
 latihan/latihan-statistik.xlsx
 latihan/pelamar-per-bulan.zip
