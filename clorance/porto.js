@@ -1,20 +1,67 @@
-// Kalimat pertama berantakan, lalu hurufnya merapikan diri saat halaman digulir.
-const acak=document.querySelector('.acak'),h1=document.querySelector('h1'),besar=document.querySelectorAll('.daun.besar');
-const tenang=matchMedia('(prefers-reduced-motion:reduce)').matches;
-// [geser x, geser y, putar] per huruf, tetap terbaca
-const pola=[[0,.05,-9],[.02,-.07,7],[-.01,.09,-5],[.03,-.04,13],[-.02,.1,-12],[0,-.08,8],[.03,.04,-6],[-.01,-.1,11],[.01,.08,-14],[.02,-.03,6],[-.03,.1,9],[.01,-.09,-8],[0,.06,12],[.02,-.05,-10],[.05,.1,20]];
-h1.setAttribute('aria-label',h1.textContent.replace(/\s+/g,' ').trim());
-let n=0;
-acak.innerHTML=acak.textContent.split(' ').map(k=>`<span class="kt" aria-hidden="true">${[...k].map(c=>{const[x,y,r]=pola[n++%pola.length];return`<i style="--x:${x};--y:${y};--r:${r}">${c}</i>`}).join('')}</span>`).join('');
-document.querySelector('.rapi').setAttribute('aria-hidden','true');
+{
+const akar=document.documentElement,tenang=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const antara=(p,a,b)=>Math.min(1,Math.max(0,(p-a)/(b-a))),lunak=x=>x*x*(3-2*x);
+
+// Panggung: nama bergeser satu baris, batunya diasah sesuai guliran
+const panggung=document.querySelector('.panggung');
 if(!tenang){
-  let minta=0;
-  const gambar=()=>{
-    minta=0;
-    const t=innerHeight;
-    if(scrollY<t*1.2)acak.style.setProperty('--k',Math.max(0,1-scrollY/(t*.38)).toFixed(3));
-    besar.forEach(d=>{const r=d.parentElement.getBoundingClientRect();if(r.bottom>0&&r.top<t)d.style.transform=`rotate(${((t-r.bottom)/t*16).toFixed(2)}deg)`});
+  akar.classList.add('gerak');
+  const batu=[...panggung.querySelectorAll('.asah img')],kata=[...panggung.querySelectorAll('.teks>p')],tahap=[...panggung.querySelectorAll('.tahap li')];
+  const potong=[[.1,.32],[.4,.58],[.66,.84]],ganti=[.2,.47,.73];
+  let kini=0,sasaran=0,jalan=0,lama=-1;
+  const lukis=p=>{
+    panggung.style.setProperty('--p',p.toFixed(4));
+    panggung.style.setProperty('--n',lunak(antara(p,.1,.34)).toFixed(4));
+    panggung.style.setProperty('--terbit',(.4+.6*p).toFixed(3));
+    const t=potong.map(([a,b])=>-12+124*antara(p,a,b));
+    batu.forEach((b,i)=>{
+      b.style.setProperty('--m',(i?t[i-1]:112)+'%');
+      b.style.setProperty('--k',(i<3?t[i]:-12)+'%');
+    });
+    const n=ganti.filter(x=>p>=x).length;
+    if(n!==lama){lama=n;kata.forEach((k,i)=>k.classList.toggle('ada',i===n));tahap.forEach((k,i)=>{k.classList.toggle('lewat',i<=n);k.classList.toggle('kini',i===n)})}
   };
-  addEventListener('scroll',()=>{minta||=requestAnimationFrame(gambar)},{passive:true});
-  gambar();
+  const ukur=()=>{const r=panggung.getBoundingClientRect();return antara(-r.top,0,r.height-innerHeight)};
+  const langkah=()=>{
+    kini+=(sasaran-kini)*.13;
+    if(Math.abs(sasaran-kini)<.0004){kini=sasaran;jalan=0}else jalan=requestAnimationFrame(langkah);
+    lukis(kini);
+  };
+  const gulir=()=>{sasaran=ukur();jalan||=requestAnimationFrame(langkah)};
+  addEventListener('scroll',gulir,{passive:true});addEventListener('resize',gulir);
+  kini=sasaran=ukur();lukis(kini);
+  // Saat halaman dibuka, bongkahannya disenter sebentar
+  if(!kini){const s=new Image(720,720);s.className='senter';s.alt='';s.src='gambar/batu/raflesia-0-senter.webp';s.onanimationend=()=>s.remove();s.decode().then(()=>batu[0].after(s),()=>{})}
+}
+
+// Sepuluh batu
+const B=[
+['Excel','bacan','Bacan','Halmahera Selatan','Membuat angka berantakan jadi jawaban.',9,24,270,32,'#04170f'],
+['SQL','spiritus','Spiritus','Baturaja','Bertanya langsung ke database.',12,17,360,32,'#050d24'],
+['Python','wonogiri','Fire Opal','Wonogiri','Kerja sekali, jalan berkali-kali.',11,18,330,32,'#1d0c02'],
+['Power BI','belimbing','Belimbing','Nagan Raya','Dashboard yang dibuka orang.',12,28,360,32,'#1a1302'],
+['Statistik','kecubung','Kecubung','Ketapang','Membedakan pola dari kebetulan.',6,10,140,16,'#12051f'],
+['EDA','kalimaya','Kalimaya','Lebak','Mengenal data sebelum menyimpulkan.',6,7,140,16,'#03171a'],
+['HR','raflesia','Raflesia','Bengkulu','Paham orang di balik datanya.',12,17,360,32,'#1d0507'],
+['Marketing','pancawarna','Pancawarna','Garut','Tahu iklan mana yang membawa pembeli.',6,8,120,16,'#1f0512'],
+['Sales','solar','Bio Solar','Nagan Raya','Menjelaskan kenapa penjualan naik atau turun.',6,8,120,16,'#0d1703'],
+['Keuangan','es','Kecubung Es','Pontianak','Omzet naik belum tentu untung.',6,8,120,16,'#0c1119']];
+const kotak=document.querySelector('.kotak'),laci=kotak.querySelector('.laci'),senter=kotak.querySelector('.disenter'),[redam,nyala]=senter.children;
+const isi=s=>kotak.querySelector(s);
+laci.innerHTML=B.map((b,i)=>`<button type="button" data-i="${i}"><img src="gambar/batu/${b[1]}-3-k.webp" alt="" width="240" height="240" loading="lazy">${b[0]}</button>`).join('');
+const pilih=i=>{
+  const b=B[i];
+  redam.src=`gambar/batu/${b[1]}-3.webp`;nyala.src=`gambar/batu/${b[1]}-3-senter.webp`;
+  isi('h3').textContent=b[0];isi('.kuat').textContent=b[4];isi('.asal').textContent=`Batu ${b[2]}, dari ${b[3]}`;
+  kotak.querySelectorAll('dd').forEach((d,k)=>d.textContent=b[5+k]);
+  kotak.style.setProperty('--g',b[9]);
+  [...laci.children].forEach((k,n)=>k.setAttribute('aria-pressed',n===i));
+};
+laci.addEventListener('click',e=>{const k=e.target.closest('button');if(k){pilih(+k.dataset.i);k.scrollIntoView({block:'nearest',inline:'center',behavior:tenang?'auto':'smooth'})}});
+pilih(6);
+
+// Cahaya mengikuti kursor atau jari, lalu kembali ke tengah
+const sorot=e=>{const r=nyala.getBoundingClientRect();nyala.style.setProperty('--x',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');nyala.style.setProperty('--y',((e.clientY-r.top)/r.height*100).toFixed(1)+'%')};
+senter.addEventListener('pointermove',sorot);senter.addEventListener('pointerdown',sorot);
+senter.addEventListener('pointerleave',()=>{nyala.style.removeProperty('--x');nyala.style.removeProperty('--y')});
 }

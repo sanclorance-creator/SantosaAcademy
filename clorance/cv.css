@@ -1,0 +1,37 @@
+@font-face{font-family:Marcellus;src:url(huruf/marcellus.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Gantari;font-weight:100 900;src:url(huruf/gantari.woff2) format("woff2");font-display:swap}
+:root{--dasar:#17060a;--terang:#f3ebe8;--redup:#c3a9a6;--garis:rgba(243,235,232,.22);--tepi:clamp(20px,4vw,60px)}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:var(--dasar);color-scheme:dark;-webkit-text-size-adjust:100%}
+body{font:420 17px/1.58 Gantari,sans-serif;color:var(--terang)}
+a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid;outline-offset:4px}
+.alat{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;padding:16px var(--tepi);border-bottom:1px solid var(--garis)}
+.alat a{padding:8px 0}
+.alat span{display:flex;gap:26px}
+main{max-width:980px;margin:0 auto;padding:clamp(36px,6vw,76px) var(--tepi) 100px}
+h1,h2{font-family:Marcellus,serif;font-weight:400;letter-spacing:-.02em}
+h1{font-size:clamp(42px,8vw,84px);line-height:1.02}
+header p{margin-top:12px;font-size:1.12em}
+header .alamat{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:1em;color:var(--redup)}
+section{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 36px;margin-top:30px;padding-top:26px;border-top:1px solid var(--garis)}
+h2{font-size:25px;line-height:1.2}
+h3{font-size:1.08em;font-weight:650;line-height:1.4}
+section p,li{color:var(--redup)}
+b{color:var(--terang);font-weight:600}
+ul{padding-left:1.1em;margin:6px 0 4px}
+section a{display:inline-block;font-size:.95em;overflow-wrap:anywhere}
+a+h3{margin-top:18px}
+@media(max-width:640px){section{grid-template-columns:minmax(0,1fr)}section a{padding:4px 0}}
+@page{size:A4;margin:14mm 16mm}
+@media print{
+:root{--dasar:#fff;--terang:#141011;--redup:#3a3233;--garis:#b9aeae}
+html{color-scheme:light}
+.alat{display:none}
+body{font-size:10.2pt;line-height:1.45;background:#fff}
+main{max-width:none;padding:0}
+h1{font-size:33pt}h2{font-size:14pt}
+header p{margin-top:2mm}
+section{grid-template-columns:40mm minmax(0,1fr);gap:0 8mm;margin-top:5mm;padding-top:4.5mm;break-inside:avoid}
+a+h3{margin-top:3mm}
+}
