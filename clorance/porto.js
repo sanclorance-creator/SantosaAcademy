@@ -40,16 +40,16 @@ if(!tenang){
 
 // Sepuluh batu
 const B=[
-['Excel','bacan','Bacan','Halmahera Selatan','Membuat angka berantakan jadi jawaban.',9,24,270,32,'#04170f'],
-['SQL','spiritus','Spiritus','Baturaja','Bertanya langsung ke database.',12,17,360,32,'#050d24'],
-['Python','wonogiri','Fire Opal','Wonogiri','Kerja sekali, jalan berkali-kali.',11,18,330,32,'#1d0c02'],
-['Power BI','belimbing','Belimbing','Nagan Raya','Dashboard yang dibuka orang.',12,28,360,32,'#1a1302'],
-['Statistik','kecubung','Kecubung','Ketapang','Membedakan pola dari kebetulan.',6,10,140,16,'#12051f'],
-['EDA','kalimaya','Kalimaya','Lebak','Mengenal data sebelum menyimpulkan.',6,7,140,16,'#03171a'],
-['HR','raflesia','Raflesia','Bengkulu','Paham orang di balik datanya.',12,17,360,32,'#1d0507'],
-['Marketing','pancawarna','Pancawarna','Garut','Tahu iklan mana yang membawa pembeli.',6,8,120,16,'#1f0512'],
-['Sales','solar','Bio Solar','Nagan Raya','Menjelaskan kenapa penjualan naik atau turun.',6,8,120,16,'#0d1703'],
-['Keuangan','es','Kecubung Es','Pontianak','Omzet naik belum tentu untung.',6,8,120,16,'#0c1119']];
+['Excel','bacan','Bacan','Halmahera Selatan','Membuat angka berantakan jadi jawaban.',12,30,360,32,'#04170f'],
+['SQL','spiritus','Spiritus','Baturaja','Bertanya langsung ke database.',13,19,390,32,'#050d24'],
+['Python','wonogiri','Fire Opal','Wonogiri','Kerja sekali, jalan berkali-kali.',12,20,360,32,'#1d0c02'],
+['Power BI','belimbing','Belimbing','Nagan Raya','Dashboard yang dibuka orang.',14,31,420,32,'#1a1302'],
+['Statistik','kecubung','Kecubung','Ketapang','Membedakan pola dari kebetulan.',12,21,260,16,'#12051f'],
+['EDA','kalimaya','Kalimaya','Lebak','Mengenal data sebelum menyimpulkan.',11,16,240,16,'#03171a'],
+['HR','raflesia','Raflesia','Bengkulu','Paham orang di balik datanya.',15,21,450,32,'#1d0507'],
+['Marketing','pancawarna','Pancawarna','Garut','Tahu iklan mana yang membawa pembeli.',12,18,240,16,'#1f0512'],
+['Sales','solar','Bio Solar','Nagan Raya','Menjelaskan kenapa penjualan naik atau turun.',12,18,240,16,'#0d1703'],
+['Keuangan','es','Kecubung Es','Pontianak','Omzet naik belum tentu untung.',12,19,240,16,'#0c1119']];
 const kotak=document.querySelector('.kotak'),laci=kotak.querySelector('.laci'),senter=kotak.querySelector('.disenter'),[redam,nyala]=senter.children;
 const isi=s=>kotak.querySelector(s);
 laci.innerHTML=B.map((b,i)=>`<button type="button" data-i="${i}"><img src="gambar/batu/${b[1]}-3-k.webp" alt="" width="240" height="240" loading="lazy">${b[0]}</button>`).join('');
