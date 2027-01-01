@@ -479,9 +479,12 @@ if (!DEMO && !SEMUA) {
     const { nama, level } = JALUR[k.dataset.jalur]
     for (const t of semua('.tab__hitung', k)) t.replaceWith(...gembok())
     // Modul gratisnya tidak ada di situs ini, tapi di situs jualan. Tanpa tautan ini, petaknya terlihat seperti tidak punya yang gratis.
-    const coba = el('p', 'posisi__coba')
-    coba.append(tautan('Coba modul gratisnya', (JUALAN || './') + slug))
-    k.querySelector('.posisi .btn').after(coba)
+    // Yang gratis di kiri, harga untuk lanjutannya di kanan.
+    const gratis = kelas => tautan('Coba gratis', (JUALAN || './') + slug, kelas)
+    const harga = k.querySelector('.posisi .btn'), pasangan = el('div', 'dua-tombol')
+    harga.before(pasangan)
+    pasangan.append(gratis('btn btn--ghost'), harga)
+    k.querySelector('[data-isi="lanjut"]').textContent = 'Awalnya bisa dicoba gratis. Lanjutannya terbuka dengan batu ' + nama + '.'
     for (const m of semua('.modul[data-modul]', k)) {
       m.classList.add('modul--kunci')
       m.querySelector('h3').textContent = m.querySelector('h3').textContent
@@ -489,6 +492,7 @@ if (!DEMO && !SEMUA) {
     }
     for (const [i, u] of semua('.modul--ujian', k).entries()) {
       const aksi = el('p', 'ujian__aksi')
+      if (!i) aksi.append(gratis('btn btn--ghost btn--sm'))
       aksi.append(tautan('Lihat harganya', (JUALAN || './') + '?batu=' + k.dataset.jalur + '#harga', 'btn btn--primary btn--sm'))
       u.replaceChildren(el('h3', '', level[i] + ' terbuka dengan batu ' + nama), el('p', '', 'Modulnya, kuisnya, ujian teori, dan ujian praktiknya. Satu batu membuka semua level ' + nama + '.'), aksi)
     }
