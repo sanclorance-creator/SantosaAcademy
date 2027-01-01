@@ -75,9 +75,9 @@ class Galaksi {
   }
 
   susun() {
-    const B = [...document.querySelectorAll('#karya li')].map(li => {
+    const B = [...document.querySelectorAll('#karya > li')].map(li => {
       const d = li.dataset, a = li.querySelector('a');
-      return { id: li.id, nama: li.querySelector('h2').textContent, orbit: d.orbit, induk: d.induk, p: d, ringkas: li.querySelector('p').textContent.trim(), tautan: a.getAttribute('href'), tombol: a.textContent, sambung: (d.sambung || '').split(',').filter(Boolean) };
+      return { id: li.id, nama: li.querySelector('h2').textContent, orbit: d.orbit, induk: d.induk, p: d, ringkas: li.querySelector('p').textContent.trim(), bibit: li.querySelector('.bibit').textContent, bobot: [...li.querySelectorAll('.bobot li')].map(x => x.textContent), tautan: a.getAttribute('href'), tombol: a.textContent, sambung: (d.sambung || '').split(',').filter(Boolean) };
     });
     const nama = new Map(B.map(b => [b.nama, b]));
     for (const b of B) if (b.induk) { b.ibu = nama.get(b.induk) || null; b.orbit = b.ibu.orbit; }
@@ -124,16 +124,36 @@ class Galaksi {
         this.menu.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === t && !!this.sorot)));
       });
     }
+    const d = buat(this.menu, 'button', { cls: 'gx-tombol', text: 'Daftar', attr: { type: 'button' } }); d.addEventListener('click', () => this.isiDaftar());
   }
   isiKartu(b) {
-    const k = this.kartu; k.replaceChildren(); k.classList.add('ada'); k.style.setProperty('--gx', css(b.warna));
+    this.terbuka = true; const k = this.kartu; k.scrollTop = 0; k.replaceChildren(); k.classList.add('ada'); k.style.setProperty('--gx', css(b.warna));
     buat(k, 'h2', { text: b.nama });
     if (b.p.ket) buat(k, 'p', { cls: 'gx-ket', text: b.p.ket });
     buat(k, 'p', { text: b.ringkas });
     buat(k, 'a', { cls: 'gx-situs', text: b.tombol, href: b.tautan });
+    if (b.bibit) { buat(k, 'h3', { text: 'Bibit' }); buat(k, 'p', { text: b.bibit }); }
+    buat(k, 'h3', { text: 'Bobot' });
+    if (b.bobot.length) { const u = buat(k, 'ul'); for (const x of b.bobot) buat(u, 'li', { text: x }); }
     this.pulang.classList.add('ada'); this.petunjuk.classList.add('sudah');
   }
-  tutupKartu() { this.kartu.classList.remove('ada'); this.pulang.classList.toggle('ada', !!this.sorot); }
+  // Daftar semua yang sudah dibuat: dibuka dari tombol Daftar atau dengan menyentuh intinya.
+  isiDaftar() {
+    this.pilih = null; this.sorot = null; this.terbuka = true; this.isiMenu(); this.mau.jauh = this.pas(); this.mau.tunduk = this.tundukAwal; this.mau.arah = Math.round(this.arah / (Math.PI * 2)) * Math.PI * 2;
+    const k = this.kartu; k.replaceChildren(); k.classList.add('ada'); k.scrollTop = 0; k.style.setProperty('--gx', '#ffd58a');
+    buat(k, 'h2', { text: 'Yang sudah dibuat' });
+    for (const [o, v] of Object.entries(ORBIT)) {
+      const L = this.benda.filter(b => b.orbit === o && !b.ibu); if (!L.length) continue;
+      const j = buat(k, 'h3', { text: v.nama }); j.style.color = css(campur(rgb(v.warna), [255, 255, 255], 0.3));
+      for (const b of L) {
+        const t = buat(k, 'button', { cls: 'gx-baris', attr: { type: 'button' } }); buat(t, 'span', { cls: 'gx-titik' }).style.background = css(b.warna);
+        const n = buat(t, 'span'); buat(n, 'strong', { text: b.nama }); buat(n, 'span', { text: b.bobot[0] });
+        t.addEventListener('click', () => this.tekan(b));
+      }
+    }
+    this.pulang.classList.add('ada'); this.petunjuk.classList.add('sudah'); this.ukur();
+  }
+  tutupKartu() { this.terbuka = false;  this.kartu.classList.remove('ada'); this.pulang.classList.toggle('ada', !!this.sorot); }
 
   // ---------- gerak dan sentuhan ----------
   tekan(b) {
@@ -150,7 +170,7 @@ class Galaksi {
     k.addEventListener('pointerdown', e => { k.setPointerCapture(e.pointerId); J.set(e.pointerId, titik(e)); if (J.size === 1) geser = 0; jarak = 0; });
     k.addEventListener('pointermove', e => {
       const p = titik(e);
-      if (!J.has(e.pointerId)) { if (e.pointerType === 'mouse') { this.hover = this.kena(p); k.style.cursor = this.hover ? 'pointer' : ''; } return; }
+      if (!J.has(e.pointerId)) { if (e.pointerType === 'mouse') { this.hover = this.kena(p); k.style.cursor = this.hover || this.diInti(p) ? 'pointer' : ''; } return; }
       const a = J.get(e.pointerId); J.set(e.pointerId, p);
       if (J.size === 1) {
         const dx = p[0] - a[0], dy = p[1] - a[1]; geser += Math.abs(dx) + Math.abs(dy);
@@ -162,13 +182,14 @@ class Galaksi {
     });
     const lepas = e => {
       if (!J.has(e.pointerId)) return; const p = titik(e); J.delete(e.pointerId); jarak = 0;
-      if (e.type === 'pointerup' && geser < 8 && !J.size) { const b = this.kena(p); if (b) this.tekan(b); else if (this.pilih) this.kembali(); }
+      if (e.type === 'pointerup' && geser < 8 && !J.size) { const b = this.kena(p); if (b) this.tekan(b); else if (this.diInti(p)) this.isiDaftar(); else if (this.pilih || this.terbuka) this.kembali(); }
     };
     k.addEventListener('pointerup', lepas); k.addEventListener('pointercancel', lepas);
     k.addEventListener('pointerleave', () => { if (!J.size) this.hover = null; });
     this.contentEl.addEventListener('wheel', e => { e.preventDefault(); this.mau.jauh = jepit(this.mau.jauh * Math.exp(e.deltaY * (e.deltaMode ? 0.03 : 0.0012)), 150, 3600); }, { passive: false });
-    this.contentEl.addEventListener('keydown', e => { if (e.key === 'Escape' && (this.pilih || this.sorot)) { e.preventDefault(); this.kembali(); } });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && (this.pilih || this.sorot || this.terbuka)) { e.preventDefault(); this.kembali(); } });
   }
+  diInti([x, y]) { return !!this.ti && Math.hypot(this.ti[0] - x, this.ti[1] - y) < 44 * this.ti[2] + 4; }
   kena([x, y]) {
     let baik = null, d0 = 1e9;
     for (const b of this.benda) {
@@ -183,6 +204,7 @@ class Galaksi {
     const r = this.contentEl.getBoundingClientRect(); if (!r.width || !r.height) return;
     const awal = !this.L; this.L = r.width; this.T = r.height; this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.k.width = Math.round(this.L * this.dpr); this.k.height = Math.round(this.T * this.dpr);
+    this.rintang = [document.querySelector('.merek'), this.pulang].map(e => { const a = e.getBoundingClientRect(); return [a.left - r.left + a.width / 2, a.top - r.top + a.height / 2, a.width / 2 + 6, a.height / 2 + 2]; });
     this.fokus = Math.min(this.L, this.T * 1.5) * 0.95;
     const t = this.L < this.T ? 1.1 : 0.58; if (!awal && t !== this.tundukAwal && !this.pilih) this.mau.tunduk = t; // layar diputar
     this.tundukAwal = t;
@@ -193,11 +215,11 @@ class Galaksi {
   }
   pas(orbit) { // jarak kamera terdekat yang masih memuat semua planet beserta namanya
     const sempit = this.L < 560, st = Math.sin(this.tundukAwal), ct = Math.cos(this.tundukAwal), atas = this.T * (this.L < this.T ? 0.44 : 0.385), bawah = this.T - atas - (this.menu.offsetHeight || 40) - 52;
-    const P = this.benda.filter(b => !b.ibu && (!orbit || b.orbit === orbit));
+    const P = this.benda.filter(b => !b.ibu && (!orbit || b.orbit === orbit)), lebar = this.L - (this.terbuka && !sempit ? Math.min(356, this.L * 0.4) : 0);
     for (let d = 420; d < 3600; d += 15) {
       if (P.every(b => {
         const X = Math.cos(b.sudut) * b.jari, Z = Math.sin(b.sudut) * b.jari, k = this.fokus / (Z * ct + d), r = b.anak.length ? 118 : b.besar * 1.9; if (k < 0) return false;
-        return Math.abs(X) * k + Math.max(r * k, sempit ? 30 : 84) < this.L / 2 && Z * st * k + r * k * 0.7 < atas - 12 && -Z * st * k + (b.anak.length ? 98 * st + 22 : b.besar * 1.25) * k + 30 < bawah;
+        return Math.abs(X) * k + Math.max(r * k, sempit ? 30 : 84) < lebar / 2 && Z * st * k + r * k * 0.7 < atas - 12 && -Z * st * k + (b.anak.length ? 98 * st + 22 : b.besar * 1.25) * k + 30 < bawah;
       })) return d;
     }
     return 3600;
@@ -205,7 +227,7 @@ class Galaksi {
   proyeksi(x, y, z) {
     x -= this.pusat[0]; y -= this.pusat[1]; z -= this.pusat[2];
     const X = x * this.ca - z * this.sa, Z = x * this.sa + z * this.ca, Y = y * this.ct + Z * this.st, D = Z * this.ct - y * this.st + this.jauh;
-    if (D < 20) return null; const s = this.fokus / D; return [this.L / 2 + X * s, this.tengah - Y * s, s, D];
+    if (D < 20) return null; const s = this.fokus / D; return [this.mx + X * s, this.tengah - Y * s, s, D];
   }
 
   // ---------- langit ----------
@@ -285,7 +307,7 @@ class Galaksi {
     this.arah += (this.mau.arah - this.arah) * e; this.tunduk += (this.mau.tunduk - this.tunduk) * e; this.jauh += (this.mau.jauh - this.jauh) * e;
     for (let i = 0; i < 3; i++) this.pusat[i] += (tuju[i] - this.pusat[i]) * (this.pilih && !this.tenang ? 1 - Math.exp(-dt * 5) : e);
     const ayun = this.arah + (this.tenang ? 0 : Math.sin(this.edar * 0.22) * 0.035); this.ca = Math.cos(ayun); this.sa = Math.sin(ayun); this.ct = Math.cos(this.tunduk); this.st = Math.sin(this.tunduk);
-    const sempit = this.L < 560; const mt = this.T * (this.L < this.T ? (this.pilih && sempit ? 0.36 : 0.44) : this.pilih ? 0.48 : 0.385); this.tengah = this.tengah ? this.tengah + (mt - this.tengah) * e : mt;
+    const sempit = this.L < 560; const mt = this.T * (this.L < this.T ? (this.terbuka && sempit ? Math.max(0.16, (this.T - this.kartu.offsetHeight - 12) / 2 / this.T + 0.05) : 0.44) : this.pilih ? 0.48 : 0.385); const gx = this.L / 2 - (this.terbuka && !sempit ? Math.min(178, this.L * 0.2) : 0); this.mx = this.mx ? this.mx + (gx - this.mx) * e : gx; this.tengah = this.tengah ? this.tengah + (mt - this.tengah) * e : mt;
 
     const c = this.c, L = this.L, T = this.T; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.fillStyle = '#05060d'; c.fillRect(0, 0, L, T);
@@ -327,7 +349,7 @@ class Galaksi {
     this.tulis(redup);
   }
   tulis(redup) {
-    const pakai = []; if (this.ti) { const r = 32 * this.ti[2]; pakai.push([this.ti[0], this.ti[1], r, r]); }
+    const pakai = this.terbuka || this.sorot ? [...this.rintang] : this.rintang.slice(0, 1); if (this.terbuka) { const k = this.kartu, l = k.offsetWidth / 2, t = k.offsetHeight / 2; pakai.push([k.offsetLeft + l, k.offsetTop + t, l + 12, t + 2]); } if (this.ti) { const r = 32 * this.ti[2]; pakai.push([this.ti[0], this.ti[1], r, r]); }
     if (!this.pilih && this.L > 700) {
       const c = this.c; c.font = '500 13px ' + getComputedStyle(this.papan).fontFamily; c.textBaseline = 'middle';
       for (const [k, o] of Object.entries(ORBIT)) {
@@ -341,7 +363,7 @@ class Galaksi {
     for (const b of [...this.benda].sort((a, d) => nilai(d) - nilai(a))) {
       const s = b.el; if (!b.lw) { b.lw = s.offsetWidth / 2; b.lh = s.offsetHeight / 2; }
       const wajib = b === this.hover || b === this.pilih, dekat = !b.ibu || (this.pilih && (this.pilih === b.ibu || this.pilih.ibu === b.ibu));
-      if (!b.lh) b.lh = 11; let ada = b.tampak && (wajib || dekat); const x = jepit(b.sx || 0, b.lw + 4, this.L - b.lw - 4), y = (b.sy || 0) + (b.anak.length ? Math.max(...b.anak.map(x => x.sy + x.sr * 1.5)) - b.sy + (this.pilih === b ? 2 * b.anak[0].lh + 4 : 0) : (b.sr || 0) * (b.foto ? 1.5 : 1.25)) + b.lh + 3;
+      if (!b.lh) b.lh = 11; let ada = b.tampak && (wajib || dekat) && !(b === this.pilih && this.L < 560); const x = jepit(b.sx || 0, b.lw + 4, this.L - b.lw - 4), y = (b.sy || 0) + (b.anak.length ? Math.max(...b.anak.map(x => x.sy + x.sr * 1.5)) - b.sy + (this.pilih === b ? 2 * b.anak[0].lh + 4 : 0) : (b.sr || 0) * (b.foto ? 1.5 : 1.25)) + b.lh + 3;
       if (ada && (Math.abs(x - b.sx) > b.lw + 30 || y < 0 || y > this.T - 8)) ada = false;
       if (ada && !wajib && pakai.some(p => Math.abs(p[0] - x) < p[2] + b.lw - 8 && Math.abs(p[1] - y) < p[3] + b.lh + 1)) ada = false;
       if (ada) pakai.push([x, y, b.lw, b.lh]);
