@@ -1,4 +1,4 @@
-const nameCache = 'coba-bdh-004816cb5d'
+const nameCache = 'coba-bdh-c3f83e92e0'
 const paths = ["./","assets/akses.js?v=b936e75f","assets/batu.css?v=e6f63fcb","assets/batu.js?v=0b6db626","assets/catalog.js?v=0c9f4fd4","assets/diagrams.css?v=2dc76abd","assets/favicon.svg?v=5f2ca208","assets/fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2","assets/fonts/gantari-latin-wght-normal.woff2","assets/fonts/hanken-grotesk-latin-wght-italic.woff2","assets/fonts/hanken-grotesk-latin-wght-normal.woff2","assets/jual.css?v=caf94c86","assets/jual.js?v=ade9c39c","assets/lab.js?v=2810d4ee","assets/latihan.js?v=4a1703b0","assets/level.js?v=a88d2f74","assets/naik.js?v=fc735520","assets/page.js?v=7f6607ab","assets/periksa.js?v=b2815535","assets/pindah.js?v=b68426d6","assets/praktik.js?v=a565bd53","assets/progress-core.js?v=d6b19346","assets/quiz-core.js?v=24987825","assets/quiz.js?v=678ae9d3","assets/store.js?v=337fb5bf","assets/ui.js?v=587e00e2","assets/urat.js?v=bfdc47c2"]
 
 const INTI = /^(?:\.\/|assets\/[\w-]+\.(?:css|js|svg)(?:\?.*)?|assets\/fonts\/.*)$/
