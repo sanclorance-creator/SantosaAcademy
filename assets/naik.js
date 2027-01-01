@@ -59,7 +59,7 @@ export function naikLevel(j, dari, lulus, setelah) {
   if (!tenang) percik(kanvas)
 }
 
-// Percikan mengikuti garis sapuan (kiri ke kanan, 1,9 detik setelah jeda 0,5 detik).
+// Sinar dan percikan membaca posisi sapuan batunya langsung dari CSS, jadi selalu menempel di batas batu lama dan baru.
 function percik(kanvas) {
   const r = Math.min(devicePixelRatio || 1, 2)
   const s = kanvas.clientWidth
@@ -70,36 +70,38 @@ function percik(kanvas) {
   const P = []
   const mulai = performance.now() + 500
   let lalu = mulai
-  const lembut = p => p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2
+  const sapu = getComputedStyle(kanvas.parentElement.querySelector('.baru'))
+  const tepi = x => Math.min(1, Math.max(0, x / 48), Math.max(0, (s - x) / 48))
   requestAnimationFrame(function jalan(t) {
     if (!kanvas.isConnected) return
-    const p = Math.min(1, Math.max(0, (t - mulai) / 1900))
+    const p = 1 - (parseFloat(sapu.clipPath.split(' ')[1]) || 0) / 100
     const dt = Math.min(0.05, Math.max(0, (t - lalu) / 1000))
     lalu = t
-    const x = lembut(p) * s
-    if (p > 0 && p < 1) for (let i = 0; i < 7; i++) {
+    const x = p * s, kuat = tepi(x)
+    if (p > 0 && p < 1) for (let i = 0; i < 7 * kuat; i++) {
       const a = -0.35 - Math.random() * 1.1
       const v = 120 + Math.random() * 320
       P.push({ x, y: s * (0.25 + Math.random() * 0.5), vx: Math.cos(a) * v, vy: Math.sin(a) * v, u: 0, m: 0.35 + Math.random() * 0.6 })
     }
     c.clearRect(0, 0, s, s)
     if (p > 0 && p < 1) {
-      const g = c.createLinearGradient(x - 26, 0, x + 26, 0)
-      g.addColorStop(0, 'rgba(255,236,200,0)'); g.addColorStop(0.5, 'rgba(255,240,214,.55)'); g.addColorStop(1, 'rgba(255,236,200,0)')
-      c.fillStyle = g
-      c.fillRect(x - 26, s * 0.08, 52, s * 0.84)
+      // berkas lonjong yang pudar di semua sisi, dan belum menyala selagi masih di tepi kanvas
+      c.save(); c.translate(x, s / 2); c.scale(30, s * 0.5)
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, 1)
+      g.addColorStop(0, 'rgba(255,240,214,' + 0.7 * kuat + ')'); g.addColorStop(0.45, 'rgba(255,238,206,' + 0.28 * kuat + ')'); g.addColorStop(1, 'rgba(255,236,200,0)')
+      c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore()
     }
     for (const q of P) {
       q.u += dt; q.vy += 620 * dt
       const ex = q.x + q.vx * 0.022, ey = q.y + q.vy * 0.022
       q.x += q.vx * dt; q.y += q.vy * dt
-      const sisa = 1 - q.u / q.m
+      const sisa = (1 - q.u / q.m) * tepi(q.x)
       if (sisa <= 0) continue
       c.strokeStyle = 'rgba(255,' + Math.round(150 + 90 * sisa) + ',' + Math.round(60 + 120 * sisa) + ',' + sisa + ')'
       c.lineWidth = 1.6
       c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(ex, ey); c.stroke()
     }
     for (let i = P.length; i--;) if (P[i].u >= P[i].m) P.splice(i, 1)
-    if (t < mulai + 3200) requestAnimationFrame(jalan)
+    if (t < mulai + 3600) requestAnimationFrame(jalan)
   })
 }

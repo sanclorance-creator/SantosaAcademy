@@ -539,7 +539,7 @@ async function rayakan() {
       const t = (kapan - mulai) / 1000
       if (t > HABIS || document.hidden) return selesai()
       c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, L, T)
-      const gelap = mulus(jepit(t / 0.6)) * (1 - 0.75 * mulus(jepit((t - MASUK - 0.25) / 0.9)))
+      const gelap = mulus(jepit(t / 0.6)) * (1 - mulus(jepit((t - MASUK - 0.25) / 0.9)))
       c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = 'rgba(6,6,5,' + 0.86 * gelap + ')'; c.fillRect(0, 0, L, T)
       c.globalCompositeOperation = 'lighter'
       // jejak cahaya di belakang tiap batu, dan cahaya di bawahnya
