@@ -47,3 +47,5 @@ h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: i
 .gx.is-sempit button.gx-pulang { left: auto; right: 16px; top: 16px; height: 40px; }
 .gx.is-sempit .gx-petunjuk { right: 16px; left: 16px; top: 62px; bottom: auto; }
 @media (prefers-reduced-motion: reduce) { .gx-kartu, .gx button.gx-pulang, .gx-petunjuk { transition: none; } }
+@media (max-width: 860px) { .gx .gx-petunjuk { right: auto; left: 24px; top: 58px; bottom: auto; max-width: calc(100% - 48px); } .gx.is-sempit .gx-petunjuk { left: 24px; } }
+@media (max-width: 860px) and (max-height: 480px) { .gx .gx-petunjuk { left: auto; right: 24px; top: 26px; } }
