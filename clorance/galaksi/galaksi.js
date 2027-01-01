@@ -184,7 +184,8 @@ class Galaksi {
     const awal = !this.L; this.L = r.width; this.T = r.height; this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.k.width = Math.round(this.L * this.dpr); this.k.height = Math.round(this.T * this.dpr);
     this.fokus = Math.min(this.L, this.T * 1.5) * 0.95;
-    this.tundukAwal = this.L < this.T ? 1.1 : 0.58;
+    const t = this.L < this.T ? 1.1 : 0.58; if (!awal && t !== this.tundukAwal && !this.pilih) this.mau.tunduk = t; // layar diputar
+    this.tundukAwal = t;
     this.contentEl.classList.toggle('is-sempit', this.L < 560);
     if (awal) { this.mau.tunduk = this.tunduk = this.tundukAwal; this.mau.jauh = this.pas(); this.jauh = this.tenang ? this.mau.jauh : this.mau.jauh * 2.3; if (!this.tenang) this.arah = -0.5; }
     else if (!this.pilih && !this.sorot) this.mau.jauh = this.pas();
