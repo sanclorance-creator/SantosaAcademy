@@ -107,6 +107,7 @@ nav a:hover{text-decoration-line:underline}
 .lain p{color:var(--redup);max-width:32em}
 .lain article>a:not(.gambar){justify-self:start;padding:8px 0;text-underline-offset:.3em;text-decoration-thickness:1px}
 .lain article>a:hover{color:var(--merah)}
+.lain .penuh{grid-column:1/-1;margin-top:clamp(24px,3vw,60px)}
 .lain .gambar{display:block;position:relative}
 .lain .gambar img{width:100%;border-radius:6px}
 .lain .gambar .hp{position:absolute;width:21%;right:4%;bottom:-6%;border-radius:12px;box-shadow:0 0 0 5px var(--dasar)}

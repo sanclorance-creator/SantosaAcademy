@@ -13,6 +13,7 @@
 - `clorance/cv.html`, `clorance/cv-en.html`: CV Indonesia dan Inggris, beserta PDF-nya (`CV-Panggah-Santosa*.pdf`)
 - `clorance/gaya.css`, `clorance/cv.css`: warna, huruf, dan tata letak porto; tampilan layar dan cetak CV
 - `clorance/porto.js`: nama yang berganti dan batu yang diasah saat digulir, sepuluh batu, dan senternya. Angka tiap bidang ada di daftar `B`
+- `clorance/galaksi/`: semua karya sebagai galaksi. Isinya dibaca dari daftar `#karya` di `index.html`; satu `<li>` jadi satu planet, `data-sudut` tempatnya (0 depan, 90 kanan, 180 belakang, 270 kiri)
 - `clorance/gambar/batu/`: salinan dari `assets/batu/`. `clorance/huruf/`: Marcellus dan Gantari (lisensi OFL)
 - `clorance/ikon.svg`: ikon daun lama, masih dipakai dua contoh di `contoh/`
 - `cv.html`, `cv-en.html`, dan dua PDF di folder utama: supaya link CV yang sudah terlanjur dikirim tetap terbuka. PDF-nya salinan dari `clorance/`
