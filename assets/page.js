@@ -478,6 +478,10 @@ if (!DEMO && !SEMUA) {
   for (const k of belum('.kotak')) {
     const { nama, level } = JALUR[k.dataset.jalur]
     for (const t of semua('.tab__hitung', k)) t.replaceWith(...gembok())
+    // Modul gratisnya tidak ada di situs ini, tapi di situs jualan. Tanpa tautan ini, petaknya terlihat seperti tidak punya yang gratis.
+    const coba = el('p', 'posisi__coba')
+    coba.append(tautan('Coba modul gratisnya', (JUALAN || './') + slug))
+    k.querySelector('.posisi .btn').after(coba)
     for (const m of semua('.modul[data-modul]', k)) {
       m.classList.add('modul--kunci')
       m.querySelector('h3').textContent = m.querySelector('h3').textContent

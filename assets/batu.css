@@ -313,7 +313,7 @@ button, input, textarea, select { font: inherit; color: inherit; } button { padd
 .cek.is-ok { color: var(--ok); } .cek.is-ok::before { --i: var(--i-cek); opacity: 1; }
 /* Gembok untuk bagian yang belum terbuka: di situs jualan, dan di situs lengkap untuk pembeli sebagian batu */
 .tab .gembok { margin-left: 0; }
-.modul--kunci:hover { background: none; }
+.modul--kunci:hover { background: none; } .posisi__coba { margin-top: var(--j12); }
 .pilih-ujian .is-kunci { padding: var(--j12) 0; color: var(--muted); } .pilih-ujian .is-kunci b { flex-basis: auto; } .pilih-ujian .is-kunci .gembok { font-size: var(--t16); line-height: var(--l16); }
 .btn.terkunci { cursor: default; opacity: 0.6; } .btn.terkunci:hover { background: none; transform: none; }
 .modul--ujian { background: color-mix(in srgb, var(--surface) 70%, transparent); border-radius: 0 0 var(--r16) 0; }
