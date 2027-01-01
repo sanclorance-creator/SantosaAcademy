@@ -456,6 +456,18 @@ if (!DEMO && !SEMUA) {
     s.classList.add('is-terkunci')
     s.querySelector('.slot__nama').append(el('small', '', 'Belum kamu punya'))
   }
+  // Peta belajar mencampur beberapa batu. Yang belum dimiliki diberi gembok, dan tiap jalur menyebut berapa langkah yang sudah terbuka.
+  for (const l of belum('.jalan[data-jalur]')) {
+    l.classList.add('is-terkunci')
+    const s = el('span', 'jalan__kunci', 'Belum kamu punya')
+    s.prepend(gembok()[0])
+    l.querySelector('.jalan__isi').append(s)
+  }
+  for (const p of semua('.peta-jalan')) {
+    const L = semua('.jalan', p), n = L.filter(l => !l.matches('.is-terkunci')).length
+    if (n < L.length) p.querySelector('.peta-jalan__jam').append(el('span', 'peta-jalan__punya', n ? n + ' dari ' + L.length + ' langkah terbuka dengan batumu. Yang bergembok boleh dilewati.' : 'Belum ada yang terbuka dengan batumu.'))
+    if (!n) p.querySelector('[data-peta-lanjut]').parentElement.remove()
+  }
   for (const d of belum('.side-nav__petak[data-jalur]')) d.remove()
   for (const p of semua('.side-nav__kelompok')) if (!p.nextElementSibling?.matches('.side-nav__petak')) p.remove()
   for (const li of belum('.pilih-ujian > [data-jalur]').flatMap(k => semua('li', k))) {
